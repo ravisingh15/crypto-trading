@@ -3,24 +3,78 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Binance Crypto Screener & Analytics Dashboard</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#0b0a09">
+    <meta name="description" content="CYPHERSCREEN — live crypto and stock market screener, 4H swing trade signals, 5m futures scalping radar, wallet view, and autonomous paper/live trading terminal.">
+    <title>CYPHERSCREEN — Crypto &amp; Futures Market Intelligence</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff7a3c'/%3E%3Cpath d='M36 8 18 36h12l-4 20 20-30H34z' fill='%231c0d05'/%3E%3C/svg%3E">
+    <link rel="preload" href="fonts/geist-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/geist-mono-latin-var.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Skip to dashboard</a>
+    <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true" focusable="false">
+        <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-12h-7V2Z"/></symbol>
+        <symbol id="i-crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
+        <symbol id="i-octagon-x" viewBox="0 0 24 24"><path d="M7.86 2h8.28L22 7.86v8.28L16.14 22H7.86L2 16.14V7.86L7.86 2Z"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
+        <symbol id="i-radio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.48M7.76 16.24a6 6 0 0 1 0-8.48M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14"/></symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+        <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8M21 3v5h-5"/></symbol>
+        <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+        <symbol id="i-bell-off" viewBox="0 0 24 24"><path d="M8.7 3.6A6 6 0 0 1 18 8c0 2.5.4 4.3 1 5.6M17 17H3s3-2 3-9c0-.7.1-1.3.3-1.9M13.73 21a2 2 0 0 1-3.46 0M2 2l20 20"/></symbol>
+        <symbol id="i-maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+        <symbol id="i-bar-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M8 17v-5M13 17V8M18 17v-8"/></symbol>
+        <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c3.9 0 7-2.7 7-6.5 0-3.5-3-5.5-4-9-1 .5-2 1.5-2.5 2.5C12 6 11 4 9 2.5c0 3-4 5.5-4 11C5 18.5 8.1 22 12 22Z"/><path d="M12 22c-1.9 0-3.4-1.4-3.4-3.2 0-1.6 1.1-2.6 2.2-3.9.5.8 1.1 1.4 1.9 1.8.8.5 1.3 1.2 1.3 2.1 0 1.8-1.1 3.2-2 3.2Z"/></symbol>
+        <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09ZM12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2ZM9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0ZM12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></symbol>
+        <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v9M14.6 9.7c-.5-.7-1.5-1-2.6-1-1.5 0-2.6.7-2.6 1.8 0 2.4 5.2 1.2 5.2 3.6 0 1.1-1.1 1.8-2.6 1.8-1.1 0-2.1-.4-2.6-1.1"/></symbol>
+        <symbol id="i-landmark" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M9.5 21V10M14.5 21V10M19 21V10M2 10h20L12 3 2 10Z"/></symbol>
+        <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+        <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 4 5.6 4 9s-1.5 6.5-4 9c-2.5-2.5-4-5.6-4-9s1.5-6.5 4-9Z"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+        <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.5l-5.8 3 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></symbol>
+        <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></symbol>
+        <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+        <symbol id="i-bot" viewBox="0 0 24 24"><path d="M12 8V4M9 4h6M2 14h2M20 14h2M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4Z"/><circle cx="9" cy="14" r="1" fill="currentColor"/><circle cx="15" cy="14" r="1" fill="currentColor"/><path d="M9 17.5h6"/></symbol>
+        <symbol id="i-droplet" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7Z"/></symbol>
+        <symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 9v4M12 17h.01"/></symbol>
+        <symbol id="i-alert-octagon" viewBox="0 0 24 24"><path d="M7.86 2h8.28L22 7.86v8.28L16.14 22H7.86L2 16.14V7.86L7.86 2ZM12 8v4M12 16h.01"/></symbol>
+        <symbol id="i-gem" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 13L2 9l4-6ZM2 9h20M10 3 8 9l4 13 4-13-2-6"/></symbol>
+        <symbol id="i-trending-up" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8M15 7h6v6"/></symbol>
+        <symbol id="i-trending-down" viewBox="0 0 24 24"><path d="m3 7 6 6 4-4 8 8M21 17v-6h-6"/></symbol>
+        <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M3 7h18M8 21h8M5 7 2 14c.87.65 1.92 1 3 1s2.13-.35 3-1L5 7ZM19 7l-3 7c.87.65 1.92 1 3 1s2.13-.35 3-1l-3-7Z"/></symbol>
+        <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></symbol>
+        <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+        <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2ZM17 21v-8H7v8M7 3v5h8"/></symbol>
+        <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+        <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></symbol>
+        <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+        <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+        <symbol id="i-line-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></symbol>
+        <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+        <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+        <symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+        <symbol id="i-circle-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></symbol>
+        <symbol id="i-filter" viewBox="0 0 24 24"><path d="M22 3H2l8 9.5V19l4 2v-8.5L22 3Z"/></symbol>
+        <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></symbol>
+        <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8V4Z"/></symbol>
+        <symbol id="i-square" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></symbol>
+        <symbol id="i-package" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16ZM3.3 7 12 12l8.7-5M12 22V12"/></symbol>
+        <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6ZM14 2v6h6M8 13h8M8 17h5"/></symbol>
+    </svg>
     <div class="app-container">
         <!-- Top Navigation Header -->
         <header class="app-header">
             <div class="brand">
-                <div class="logo-icon">⚡</div>
+                <div class="logo-icon" aria-hidden="true"><svg><use href="#i-bolt"/></svg></div>
                 <div class="brand-text">
                     <div class="brand-title-row">
                         <h1>CYPHER<span>SCREEN</span></h1>
                         <span class="remote-screener-badge" title="Screening Terminal • Manual Execution Mode on Binance">
                             <span class="pulse-ring"></span>
-                            <span class="screener-mode-text">🛰️ SCREENER</span>
+                            <span class="screener-mode-text"><svg><use href="#i-radio"/></svg> SCREENER</span>
                         </span>
                     </div>
                     <p class="subtitle">Live Binance Intelligence &amp; Multi-Factor Market Screener</p>
@@ -40,29 +94,29 @@
                     <span id="latency-val">-- ms</span>
                 </div>
                 <div class="last-refreshed-badge" id="header-last-refreshed" title="Time since last data refresh">
-                    <span class="refresh-clock">🕒</span>
+                    <span class="refresh-clock" aria-hidden="true"><svg><use href="#i-clock"/></svg></span>
                     <span class="last-refreshed-text" id="last-refreshed-time">Updating...</span>
                 </div>
                 <button class="btn btn-outline" id="btn-refresh" title="Refresh market overview &amp; screener data">
-                    <span class="spin-icon">↻</span> Refresh
+                    <span class="spin-icon" aria-hidden="true"><svg class="icon"><use href="#i-refresh"/></svg></span> Refresh
                 </button>
                 <button class="btn btn-icon-round" id="btn-sound-toggle" title="Toggle Audio Chime Alerts">
-                    <span id="sound-icon">🔔</span>
+                    <span id="sound-icon" aria-hidden="true"><svg class="icon"><use href="#i-bell"/></svg></span>
                 </button>
                 <button class="btn btn-icon-round" id="btn-fullscreen-toggle" title="Toggle Fullscreen Mode">
-                    <span>⛶</span>
+                    <span aria-hidden="true"><svg class="icon"><use href="#i-maximize"/></svg></span>
                 </button>
             </div>
         </header>
 
         <!-- Main Content Area -->
-        <main class="dashboard-main">
+        <main class="dashboard-main" id="main-content" tabindex="-1">
             <!-- Market Overview Stats Cards -->
             <section class="stats-grid" id="stats-grid">
                 <div class="stat-card glass-card">
                     <div class="stat-header">
                         <span class="stat-title">Market Sentiment Score</span>
-                        <span class="stat-icon">📊</span>
+                        <span class="stat-icon" aria-hidden="true"><svg><use href="#i-scale"/></svg></span>
                     </div>
                     <div class="stat-value" id="sentiment-val">--</div>
                     <div class="stat-sub" id="sentiment-sub">Scanning active pairs...</div>
@@ -71,7 +125,7 @@
                 <div class="stat-card glass-card">
                     <div class="stat-header">
                         <span class="stat-title">Top 24h Volume Leader</span>
-                        <span class="stat-icon">🔥</span>
+                        <span class="stat-icon" aria-hidden="true"><svg><use href="#i-flame"/></svg></span>
                     </div>
                     <div class="stat-value" id="top-vol-symbol">--</div>
                     <div class="stat-sub" id="top-vol-val">Volume: $0</div>
@@ -80,7 +134,7 @@
                 <div class="stat-card glass-card">
                     <div class="stat-header">
                         <span class="stat-title">Top 24h Gainer</span>
-                        <span class="stat-icon">🚀</span>
+                        <span class="stat-icon" aria-hidden="true"><svg><use href="#i-rocket"/></svg></span>
                     </div>
                     <div class="stat-value gainer" id="top-gainer-symbol">--</div>
                     <div class="stat-sub gainer" id="top-gainer-val">+0.00%</div>
@@ -89,7 +143,7 @@
                 <div class="stat-card glass-card">
                     <div class="stat-header">
                         <span class="stat-title">Strong Buy Signals</span>
-                        <span class="stat-icon">⚡</span>
+                        <span class="stat-icon" aria-hidden="true"><svg><use href="#i-bolt"/></svg></span>
                     </div>
                     <div class="stat-value highlight" id="strong-buy-count">0</div>
                     <div class="stat-sub">High Score Confluence</div>
@@ -99,7 +153,7 @@
             <!-- Global Macro Intelligence & Market Breadth Bar -->
             <section class="macro-ribbon glass-card" id="macro-ribbon">
                 <div class="macro-item" id="crypto-macro-item">
-                    <span class="macro-badge-icon">🪙</span>
+                    <span class="macro-badge-icon" aria-hidden="true"><svg><use href="#i-coin"/></svg></span>
                     <div class="macro-info">
                         <span class="macro-title">Crypto Benchmark (BTC)</span>
                         <span class="macro-regime-pill" id="macro-btc-regime">BULL EXPANSION</span>
@@ -107,7 +161,7 @@
                 </div>
 
                 <div class="macro-item" id="equity-macro-item">
-                    <span class="macro-badge-icon">🏛️</span>
+                    <span class="macro-badge-icon" aria-hidden="true"><svg><use href="#i-landmark"/></svg></span>
                     <div class="macro-info">
                         <span class="macro-title">US Equities Benchmark (SPY)</span>
                         <span class="macro-regime-pill" id="macro-spy-regime">BULL REGIME</span>
@@ -115,7 +169,7 @@
                 </div>
 
                 <div class="macro-item breadth-item" id="breadth-macro-item">
-                    <span class="macro-badge-icon">📊</span>
+                    <span class="macro-badge-icon" aria-hidden="true"><svg><use href="#i-activity"/></svg></span>
                     <div class="macro-info">
                         <span class="macro-title">Market Breadth (% > EMA 50)</span>
                         <div class="breadth-meter-wrap">
@@ -128,7 +182,7 @@
                 </div>
 
                 <div class="macro-item phase-item" id="phase-macro-item">
-                    <span class="macro-badge-icon">⚡</span>
+                    <span class="macro-badge-icon" aria-hidden="true"><svg><use href="#i-bolt"/></svg></span>
                     <div class="macro-info">
                         <span class="macro-title">Market Regime Phase</span>
                         <span class="macro-phase-label" id="macro-phase-label">ACCUMULATION</span>
@@ -137,23 +191,23 @@
             </section>
 
             <!-- Tab Navigation -->
-            <section class="tab-nav glass-card" id="tab-nav">
+            <section class="tab-nav glass-card" id="tab-nav" aria-label="Dashboard sections">
                 <button class="tab-btn active" data-tab="screener">
-                    <span class="tab-icon">📊</span> Market Screener
+                    <span class="tab-icon" aria-hidden="true"><svg><use href="#i-bar-chart"/></svg></span> Market Screener
                 </button>
                 <button class="tab-btn" data-tab="high-delta">
-                    <span class="tab-icon">⚡</span> 5m High Delta (Futures)
+                    <span class="tab-icon" aria-hidden="true"><svg><use href="#i-bolt"/></svg></span> 5m High Delta (Futures)
                     <span class="delta-badge" id="high-delta-badge">HOT</span>
                 </button>
                 <button class="tab-btn" data-tab="signals">
-                    <span class="tab-icon">🎯</span> Trade Signals
+                    <span class="tab-icon" aria-hidden="true"><svg><use href="#i-target"/></svg></span> Trade Signals
                     <span class="signal-badge" id="signal-count-badge">0</span>
                 </button>
                 <button class="tab-btn" data-tab="wallet">
-                    <span class="tab-icon">💰</span> Wallet
+                    <span class="tab-icon" aria-hidden="true"><svg><use href="#i-wallet"/></svg></span> Wallet
                 </button>
                 <button class="tab-btn" data-tab="bot">
-                    <span class="tab-icon">🤖</span> Auto Bot
+                    <span class="tab-icon" aria-hidden="true"><svg><use href="#i-bot"/></svg></span> Auto Bot
                     <span class="bot-status-dot" id="bot-status-dot"></span>
                 </button>
             </section>
@@ -164,13 +218,13 @@
                 <div class="toolbar-left">
                     <!-- Asset Class Switcher -->
                     <div class="asset-class-selector" id="asset-class-selector">
-                        <button class="asset-pill active" data-asset="ALL">🌐 All Markets</button>
-                        <button class="asset-pill" data-asset="CRYPTO">🪙 Crypto</button>
-                        <button class="asset-pill" data-asset="STOCKS">🏛️ US Stocks (bStocks)</button>
+                        <button class="asset-pill active" data-asset="ALL"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg> All Markets</button>
+                        <button class="asset-pill" data-asset="CRYPTO"><svg class="icon" aria-hidden="true"><use href="#i-coin"/></svg> Crypto</button>
+                        <button class="asset-pill" data-asset="STOCKS"><svg class="icon" aria-hidden="true"><use href="#i-landmark"/></svg> US Stocks (bStocks)</button>
                     </div>
 
                     <div class="search-box">
-                        <span class="search-icon">🔍</span>
+                        <span class="search-icon" aria-hidden="true"><svg><use href="#i-search"/></svg></span>
                         <input type="text" id="search-input" placeholder="Search symbol or company (e.g. TSLA, NVDA, BTC, Apple)...">
                     </div>
 
@@ -178,14 +232,14 @@
                         <label>Category / Sector:</label>
                         <select id="category-select" class="select-input">
                             <option value="ALL">All Categories &amp; Sectors</option>
-                            <optgroup label="🏛️ US Stocks &amp; ETFs">
+                            <optgroup label="US Stocks &amp; ETFs">
                                 <option value="Magnificent 7">Magnificent 7 (AAPL, NVDA, TSLA...)</option>
                                 <option value="Semiconductors &amp; AI">Semiconductors &amp; AI (AMD, TSM...)</option>
                                 <option value="Crypto Equities">Crypto Equities (MSTR, COIN...)</option>
                                 <option value="US Indices &amp; ETFs">US Indices &amp; ETFs (SPY, QQQ...)</option>
                                 <option value="Fintech &amp; Tech">Fintech &amp; Tech (PLTR, GME...)</option>
                             </optgroup>
-                            <optgroup label="🪙 Crypto Sectors">
+                            <optgroup label="Crypto Sectors">
                                 <option value="Layer 1">Layer 1 (BTC, ETH, SOL...)</option>
                                 <option value="AI">AI &amp; Data (FET, RENDER...)</option>
                                 <option value="DeFi">DeFi (UNI, AAVE, MKR...)</option>
@@ -200,9 +254,9 @@
                         <select id="timeframe-select" class="select-input">
                             <option value="5m">5m (Scalp)</option>
                             <option value="15m">15m Candles</option>
-                            <option value="1h" selected>1h Candles</option>
-                            <option value="4h">4h Candles</option>
-                            <option value="1d">1d Candles</option>
+                            <option value="1h">1h Candles</option>
+                            <option value="4h" selected>4h Candles (Swing)</option>
+                            <option value="1d">1d Candles (Position)</option>
                         </select>
                     </div>
 
@@ -220,7 +274,7 @@
 
                 <div class="toolbar-right">
                     <div class="auto-refresh-control">
-                        <label for="auto-refresh-select"><span class="auto-refresh-icon">⏱️</span> Auto-Refresh:</label>
+                        <label for="auto-refresh-select"><span class="auto-refresh-icon" aria-hidden="true"><svg class="icon"><use href="#i-clock"/></svg></span> Auto-Refresh:</label>
                         <select id="auto-refresh-select" class="select-input select-sm">
                             <option value="off">Off (Manual)</option>
                             <option value="15000">15s</option>
@@ -230,7 +284,7 @@
                         </select>
                     </div>
                     <button class="btn btn-outline btn-sm btn-screener-refresh" id="btn-screener-refresh" title="Refresh Screener Data">
-                        <span class="spin-icon">↻</span> Refresh
+                        <span class="spin-icon" aria-hidden="true"><svg class="icon"><use href="#i-refresh"/></svg></span> Refresh
                     </button>
                     <span class="records-count" id="records-count">Showing 0 Pairs</span>
                 </div>
@@ -240,17 +294,17 @@
             <!-- Quick Preset Chips Bar -->
             <section class="quick-presets-bar glass-card" id="quick-presets-bar">
                 <div class="presets-header">
-                    <span class="presets-title">⚡ Quick Presets:</span>
+                    <span class="presets-title"><svg class="icon" aria-hidden="true"><use href="#i-bolt"/></svg> Quick Presets:</span>
                 </div>
                 <div class="presets-scroll" id="presets-scroll">
-                    <button class="preset-chip active" data-preset="ALL">🌐 All Pairs</button>
-                    <button class="preset-chip" data-preset="WATCHLIST">⭐ Watchlist (<span id="watchlist-count">0</span>)</button>
-                    <button class="preset-chip" data-preset="STRONG_BUY">🎯 Strong Buy</button>
-                    <button class="preset-chip" data-preset="TOP_GAINERS">🔥 Top Gainers (&gt;4%)</button>
-                    <button class="preset-chip" data-preset="OVERSOLD">🩸 Oversold (RSI &lt; 35)</button>
-                    <button class="preset-chip" data-preset="OVERBOUGHT">⚠️ Overbought (RSI &gt; 68)</button>
-                    <button class="preset-chip" data-preset="RVOL_SPIKE">🚀 RVOL Spike (&ge;2.0x)</button>
-                    <button class="preset-chip" data-preset="ALPHA_LEADERS">💎 Alpha Leaders</button>
+                    <button class="preset-chip active" data-preset="ALL"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg> All Pairs</button>
+                    <button class="preset-chip" data-preset="WATCHLIST"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg> Watchlist (<span id="watchlist-count">0</span>)</button>
+                    <button class="preset-chip" data-preset="STRONG_BUY"><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg> Strong Buy</button>
+                    <button class="preset-chip" data-preset="TOP_GAINERS"><svg class="icon" aria-hidden="true"><use href="#i-flame"/></svg> Top Gainers (&gt;4%)</button>
+                    <button class="preset-chip" data-preset="OVERSOLD"><svg class="icon" aria-hidden="true"><use href="#i-droplet"/></svg> Oversold (RSI &lt; 35)</button>
+                    <button class="preset-chip" data-preset="OVERBOUGHT"><svg class="icon" aria-hidden="true"><use href="#i-alert-triangle"/></svg> Overbought (RSI &gt; 68)</button>
+                    <button class="preset-chip" data-preset="RVOL_SPIKE"><svg class="icon" aria-hidden="true"><use href="#i-rocket"/></svg> RVOL Spike (&ge;2.0x)</button>
+                    <button class="preset-chip" data-preset="ALPHA_LEADERS"><svg class="icon" aria-hidden="true"><use href="#i-gem"/></svg> Alpha Leaders</button>
                 </div>
             </section>
 
@@ -259,7 +313,7 @@
                 <table class="screener-table" id="screener-table">
                     <thead>
                         <tr>
-                            <th style="width: 36px; text-align: center;" title="Favorite to Watchlist">⭐</th>
+                            <th class="th-star" title="Favorite to Watchlist"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><span class="sr-only">Favorite</span></th>
                             <th data-sort="symbol" class="sortable">Asset / Symbol <span class="sort-arrow">↕</span></th>
                             <th data-sort="category" class="sortable">Category <span class="sort-arrow">↕</span></th>
                             <th data-sort="price" class="sortable">Price (USDT) <span class="sort-arrow">↕</span></th>
@@ -291,14 +345,15 @@
                 <div class="signals-toolbar glass-card">
                     <div class="toolbar-left">
                         <div class="filter-group">
-                            <input type="text" id="signal-search-input" class="search-input" placeholder="🔍 Filter coin / strategy..." style="max-width: 170px; padding: 6px 12px; font-size: 12px;">
+                            <input type="text" id="signal-search-input" class="search-input" placeholder="Filter coin / strategy..." aria-label="Filter trade signals">
                         </div>
 
                         <div class="filter-group">
                             <label>Risk:Reward:</label>
                             <select id="rr-select" class="select-input">
                                 <option value="1:1.5">1:1.5 R:R (Conservative)</option>
-                                <option value="1:2.0" selected>1:2.0 R:R (Standard)</option>
+                                <option value="1:1.75 Opt" selected>1:1.75 R:R (Backtested)</option>
+                                <option value="1:2.0">1:2.0 R:R (Standard)</option>
                                 <option value="1:3.0">1:3.0 R:R (Aggressive)</option>
                             </select>
                         </div>
@@ -308,8 +363,9 @@
                             <select id="signal-timeframe-select" class="select-input">
                                 <option value="5m">5m (Scalp)</option>
                                 <option value="15m">15m</option>
-                                <option value="1h" selected>1h</option>
-                                <option value="4h">4h</option>
+                                <option value="1h">1h</option>
+                                <option value="4h" selected>4h (Swing)</option>
+                                <option value="1d">1d (Swing/Position)</option>
                             </select>
                         </div>
 
@@ -342,12 +398,12 @@
                         </div>
 
                         <div class="filter-group">
-                            <label>MTF 4h:</label>
+                            <label id="signal-mtf-label">HTF Trend:</label>
                             <select id="signal-mtf-filter" class="select-input">
                                 <option value="ALL">All Biases</option>
-                                <option value="ALIGNED" selected>4h Aligned Only</option>
-                                <option value="BULL">4h Bull</option>
-                                <option value="BEAR">4h Bear</option>
+                                <option value="ALIGNED" selected>Aligned Only</option>
+                                <option value="BULL">HTF Bull</option>
+                                <option value="BEAR">HTF Bear</option>
                             </select>
                         </div>
 
@@ -356,12 +412,12 @@
                             <select id="signal-tier-filter" class="select-input">
                                 <option value="ALL" selected>All Tiers</option>
                                 <option value="PROFITABLE">Top Alpha (PF > 1.0)</option>
-                                <option value="A">Tier A/A+ (PF ≥ 1.10)</option>
+                                <option value="TIER_A">Tier A/A+ (PF ≥ 1.30)</option>
                             </select>
                         </div>
 
                         <button class="btn btn-primary" id="btn-scan-signals">
-                            <span class="scan-icon">🎯</span> Scan Now
+                            <span class="scan-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg></span> Scan Now
                         </button>
                     </div>
 
@@ -385,7 +441,7 @@
                 <div class="signals-toolbar glass-card">
                     <div class="toolbar-left">
                         <div class="filter-group">
-                            <input type="text" id="delta-search-input" class="search-input" placeholder="🔍 Search futures pair..." style="max-width: 170px; padding: 6px 12px; font-size: 12px;">
+                            <input type="text" id="delta-search-input" class="search-input" placeholder="Search futures pair..." aria-label="Search futures pairs">
                         </div>
 
                         <div class="filter-group">
@@ -421,19 +477,19 @@
                             <label>Volatility Tier:</label>
                             <select id="delta-tier-select" class="select-input">
                                 <option value="ALL">All Tiers</option>
-                                <option value="EXTREME">🔥 Extreme Only</option>
-                                <option value="HIGH">⚡ High &amp; Extreme</option>
+                                <option value="EXTREME">Extreme Only</option>
+                                <option value="HIGH">High &amp; Extreme</option>
                             </select>
                         </div>
 
                         <button class="btn btn-primary" id="btn-scan-delta">
-                            <span class="scan-icon">⚡</span> Scan 5m Futures
+                            <span class="scan-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-bolt"/></svg></span> Scan 5m Futures
                         </button>
                     </div>
 
                     <div class="toolbar-right">
                         <div class="auto-refresh-control">
-                            <label for="delta-auto-refresh-select"><span class="auto-refresh-icon">⏱️</span> Auto:</label>
+                            <label for="delta-auto-refresh-select"><span class="auto-refresh-icon" aria-hidden="true"><svg class="icon"><use href="#i-clock"/></svg></span> Auto:</label>
                             <select id="delta-auto-refresh-select" class="select-input select-sm">
                                 <option value="off">Off</option>
                                 <option value="15000">15s (Scalper)</option>
@@ -448,17 +504,17 @@
                 <!-- High Delta Summary Stat Cards -->
                 <div class="delta-summary-grid">
                     <div class="delta-stat-card glass-card">
-                        <span class="delta-stat-label">🔥 Top 5m Delta Leader</span>
+                        <span class="delta-stat-label"><svg class="icon" aria-hidden="true"><use href="#i-flame"/></svg> Top 5m Delta Leader</span>
                         <div class="delta-stat-val highlight-gold" id="delta-top-leader">--</div>
                         <span class="delta-stat-sub" id="delta-top-leader-sub">Highest 5m Volatility</span>
                     </div>
                     <div class="delta-stat-card glass-card">
-                        <span class="delta-stat-label">⚡ Avg 5m Market Range</span>
+                        <span class="delta-stat-label"><svg class="icon" aria-hidden="true"><use href="#i-bolt"/></svg> Avg 5m Market Range</span>
                         <div class="delta-stat-val highlight-cyan" id="delta-avg-range">--</div>
                         <span class="delta-stat-sub">Across top futures pairs</span>
                     </div>
                     <div class="delta-stat-card glass-card">
-                        <span class="delta-stat-label">🎯 2:1 Scalp Setups Found</span>
+                        <span class="delta-stat-label"><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg> 2:1 Scalp Setups Found</span>
                         <div class="delta-stat-val highlight-green" id="delta-setups-count">0</div>
                         <span class="delta-stat-sub">1R Risk / 2R Reward</span>
                     </div>
@@ -483,8 +539,8 @@
                         <span class="portfolio-sub" id="portfolio-asset-count">0 assets</span>
                     </div>
                     <div class="portfolio-status">
-                        <span class="portfolio-status-label" id="portfolio-trade-status">⏳ Loading...</span>
-                        <button class="btn btn-outline" id="btn-refresh-wallet">↻ Refresh</button>
+                        <span class="portfolio-status-label" id="portfolio-trade-status">Loading...</span>
+                        <button class="btn btn-outline" id="btn-refresh-wallet"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg> Refresh</button>
                     </div>
                 </div>
 
@@ -503,7 +559,7 @@
                 <div class="bot-header glass-card">
                     <div class="bot-header-left">
                         <div class="bot-title-row">
-                            <span class="bot-icon">🤖</span>
+                            <span class="bot-icon" aria-hidden="true"><svg><use href="#i-bot"/></svg></span>
                             <h3>Autonomous Trading Terminal</h3>
                             <span class="bot-mode-badge" id="bot-mode-badge">PAPER MODE</span>
                             <span class="bot-strategy-badge" id="bot-strategy-badge">ALL STRATEGIES</span>
@@ -512,13 +568,13 @@
                     </div>
                     <div class="bot-header-right">
                         <button class="btn btn-action-primary" id="btn-bot-scan-now" title="Trigger an immediate scan-filter-execute cycle">
-                            <span class="btn-action-icon">⚡</span> <span id="scan-now-label">Run Scan Now</span>
+                            <span class="btn-action-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-bolt"/></svg></span> <span id="scan-now-label">Run Scan Now</span>
                         </button>
                         <button class="btn btn-action-warning" id="btn-bot-square-off-all" title="Liquidate all open positions at market price">
-                            <span class="btn-action-icon">⚠️</span> Square Off All
+                            <span class="btn-action-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-alert-triangle"/></svg></span> Square Off All
                         </button>
                         <button class="btn btn-action-panic" id="btn-bot-panic" title="Stop bot engine and liquidate all positions immediately">
-                            <span class="btn-action-icon">🛑</span> Panic Stop
+                            <span class="btn-action-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-octagon-x"/></svg></span> Panic Stop
                         </button>
                         <button class="bot-toggle-btn" id="btn-bot-toggle">
                             <span class="bot-toggle-label" id="bot-toggle-label">Start Bot</span>
@@ -566,7 +622,7 @@
                 <!-- Visual Capital Utilization Gauge -->
                 <div class="capital-bar-card glass-card">
                     <div class="capital-bar-header">
-                        <span class="bar-title">📊 Capital Utilization Gauge</span>
+                        <span class="bar-title"><svg class="icon" aria-hidden="true"><use href="#i-bar-chart"/></svg> Capital Utilization Gauge</span>
                         <span class="bar-ratio" id="capital-bar-ratio">Deployed: $0.00 / $1,000.00 (0.0%)</span>
                     </div>
                     <div class="capital-progress-track">
@@ -579,12 +635,12 @@
                     <!-- Config Panel with Sub-Tabs -->
                     <div class="bot-config glass-card">
                         <div class="bot-config-header">
-                            <h4>⚙️ Bot Parameters &amp; Risk Controls</h4>
+                            <h4><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg> Bot Parameters &amp; Risk Controls</h4>
                             <div class="bot-config-subtabs" id="bot-config-subtabs">
-                                <button class="subtab-btn active" data-subtab="sizing">💰 Sizing</button>
-                                <button class="subtab-btn" data-subtab="risk">🛡️ Risk</button>
-                                <button class="subtab-btn" data-subtab="strategy">🎯 Strategy</button>
-                                <button class="subtab-btn" data-subtab="trailing">📈 Trailing SL</button>
+                                <button class="subtab-btn active" data-subtab="sizing"><svg class="icon" aria-hidden="true"><use href="#i-coin"/></svg> Sizing</button>
+                                <button class="subtab-btn" data-subtab="risk"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg> Risk</button>
+                                <button class="subtab-btn" data-subtab="strategy"><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg> Strategy</button>
+                                <button class="subtab-btn" data-subtab="trailing"><svg class="icon" aria-hidden="true"><use href="#i-trending-up"/></svg> Trailing SL</button>
                             </div>
                         </div>
 
@@ -682,21 +738,21 @@
                                     <select id="bot-cfg-timeframe" class="select-input">
                                         <option value="5m">5m (Scalping)</option>
                                         <option value="15m">15m Candles</option>
-                                        <option value="1h" selected>1h Candles (Recommended)</option>
-                                        <option value="4h">4h Candles (Swing)</option>
+                                        <option value="1h">1h Candles</option>
+                                        <option value="4h" selected>4h Candles (Swing Recommended)</option>
                                         <option value="1d">1d Candles (Position)</option>
                                     </select>
                                 </div>
                                 <div class="bot-config-field">
                                     <label>Scan Interval (min)</label>
-                                    <input type="number" id="bot-cfg-interval" value="60" min="1" max="1440" step="5">
+                                    <input type="number" id="bot-cfg-interval" value="240" min="1" max="1440" step="5">
                                 </div>
                                 <div class="bot-config-field" style="grid-column: 1 / -1;">
                                     <label class="bot-toggle-row">
                                         <input type="checkbox" id="bot-cfg-mtf-enabled" checked>
-                                        <span>🛡️ Enable Multi-Timeframe (MTF) 4h Trend Filter</span>
+                                        <span><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg> Enable Multi-Timeframe (MTF) Trend Filter</span>
                                     </label>
-                                    <p class="field-hint">Enforces higher timeframe alignment: blocks counter-trend setups (e.g., skips shorts during a 4h Bull trend, skips longs during a 4h Bear trend).</p>
+                                    <p class="field-hint">Enforces higher timeframe alignment (e.g., 1D bias for 4H entries, 4H bias for 1H entries): blocks counter-trend setups such as shorts during a higher-timeframe Bull trend.</p>
                                 </div>
                             </div>
                         </div>
@@ -707,14 +763,14 @@
                                 <div class="bot-config-field" style="grid-column: 1 / -1;">
                                     <label class="bot-toggle-row">
                                         <input type="checkbox" id="bot-cfg-breakeven-enabled" checked>
-                                        <span>🔒 Enable Breakeven Stop-Loss Protection (+1R)</span>
+                                        <span><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg> Enable Breakeven Stop-Loss Protection (+1R)</span>
                                     </label>
                                     <p class="field-hint">Automatically moves Stop Loss to Entry price (plus fee buffer) once the trade reaches 1.0R in profit, locking in zero downside risk.</p>
                                 </div>
                                 <div class="bot-config-field" style="grid-column: 1 / -1;">
                                     <label class="bot-toggle-row">
                                         <input type="checkbox" id="bot-cfg-trailing-enabled">
-                                        <span>🚀 Enable Dynamic Trailing Stop Loss</span>
+                                        <span><svg class="icon" aria-hidden="true"><use href="#i-rocket"/></svg> Enable Dynamic Trailing Stop Loss</span>
                                     </label>
                                     <p class="field-hint">Automatically ratchets your Stop Loss upward (Longs) or downward (Shorts) as price moves into profit to lock in gains.</p>
                                 </div>
@@ -728,16 +784,16 @@
                         <div class="bot-config-actions">
                             <label class="bot-paper-toggle">
                                 <input type="checkbox" id="bot-cfg-paper" checked>
-                                <span>📝 Paper Trading Mode (Zero Risk Simulation)</span>
+                                <span><svg class="icon" aria-hidden="true"><use href="#i-file-text"/></svg> Paper Trading Mode (Zero Risk Simulation)</span>
                             </label>
-                            <button class="btn btn-outline" id="btn-save-bot-config">💾 Save Configuration</button>
+                            <button class="btn btn-outline" id="btn-save-bot-config"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg> <span id="btn-save-bot-config-label">Save Configuration</span></button>
                         </div>
                     </div>
 
                     <!-- Active Open Positions List -->
                     <div class="bot-positions glass-card">
                         <div class="bot-positions-header">
-                            <h4>📈 Active Open Positions (<span id="bot-positions-count">0</span>)</h4>
+                            <h4><svg class="icon" aria-hidden="true"><use href="#i-line-chart"/></svg> Active Open Positions (<span id="bot-positions-count">0</span>)</h4>
                             <span class="bot-positions-sub" id="bot-positions-limit">Max 3 allowed</span>
                         </div>
                         <div class="bot-positions-list" id="bot-positions-list">
@@ -750,7 +806,7 @@
                 <div class="bot-log glass-card">
                     <div class="bot-log-header">
                         <div class="bot-log-header-left">
-                            <h4>📋 Real-Time Activity Journal</h4>
+                            <h4><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg> Real-Time Activity Journal</h4>
                             <div class="log-filter-pills" id="log-filter-pills">
                                 <button class="log-pill active" data-filter="ALL">All Events</button>
                                 <button class="log-pill" data-filter="EXECUTE">Executions</button>
@@ -762,7 +818,7 @@
                         </div>
                         <div class="bot-log-header-right">
                             <span class="bot-log-count" id="bot-log-count">0 entries</span>
-                            <button class="btn-icon-text" id="btn-clear-journal" title="Clear journal history">🗑️ Clear Log</button>
+                            <button class="btn-icon-text" id="btn-clear-journal" title="Clear journal history"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg> Clear Log</button>
                         </div>
                     </div>
                     <div class="bot-log-entries" id="bot-log-entries">
@@ -776,13 +832,13 @@
     </div>
 
     <!-- Trade Confirmation Modal -->
-    <div class="modal-overlay" id="trade-modal">
+    <div class="modal-overlay" id="trade-modal" role="dialog" aria-modal="true" aria-labelledby="trade-modal-title">
         <div class="modal-card glass-card trade-modal-card">
             <div class="modal-header">
                 <div class="modal-title">
                     <h2 id="trade-modal-title">Confirm Trade</h2>
                 </div>
-                <button class="btn-close" id="btn-close-trade-modal">✕</button>
+                <button class="btn-close" id="btn-close-trade-modal" aria-label="Close trade confirmation"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
             </div>
 
             <div class="trade-modal-body">
@@ -795,16 +851,16 @@
 
                     <div class="trade-levels-grid">
                         <div class="trade-level">
-                            <span class="trade-level-label">📍 Entry Price</span>
+                            <span class="trade-level-label"><svg class="icon" aria-hidden="true"><use href="#i-crosshair"/></svg> Entry Price</span>
                             <span class="trade-level-value" id="trade-entry-price">$0.00</span>
                         </div>
                         <div class="trade-level sl">
-                            <span class="trade-level-label">🛑 Stop Loss</span>
+                            <span class="trade-level-label"><svg class="icon" aria-hidden="true"><use href="#i-octagon-x"/></svg> Stop Loss</span>
                             <span class="trade-level-value" id="trade-sl-price">$0.00</span>
                             <span class="trade-level-pct" id="trade-sl-pct">-0%</span>
                         </div>
                         <div class="trade-level tp">
-                            <span class="trade-level-label">🎯 Take Profit</span>
+                            <span class="trade-level-label"><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg> Take Profit</span>
                             <span class="trade-level-value" id="trade-tp-price">$0.00</span>
                             <span class="trade-level-pct" id="trade-tp-pct">+0%</span>
                         </div>
@@ -822,11 +878,11 @@
                     </div>
                     <div class="trade-sizing-results">
                         <div class="trade-sizing-row">
-                            <span>📦 Quantity:</span>
+                            <span><svg class="icon" aria-hidden="true"><use href="#i-package"/></svg> Quantity:</span>
                             <strong id="trade-quantity-display">0.00</strong>
                         </div>
                         <div class="trade-sizing-row">
-                            <span>📊 R:R Ratio:</span>
+                            <span><svg class="icon" aria-hidden="true"><use href="#i-bar-chart"/></svg> R:R Ratio:</span>
                             <strong id="trade-rr-display">1:2.0</strong>
                         </div>
                     </div>
@@ -834,7 +890,7 @@
 
                 <!-- Warning -->
                 <div class="trade-warning">
-                    ⚠️ This will place a <strong>LIVE MARKET ORDER</strong> on Binance Spot.
+                    <svg class="icon warning-inline" aria-hidden="true"><use href="#i-alert-triangle"/></svg> This will place a <strong>LIVE MARKET ORDER</strong> on Binance Spot.
                     An OCO order (SL + TP) will be placed automatically after entry fills.
                 </div>
 
@@ -857,7 +913,7 @@
 
 
     <!-- Technical Chart Modal -->
-    <div class="modal-overlay" id="chart-modal">
+    <div class="modal-overlay" id="chart-modal" role="dialog" aria-modal="true" aria-labelledby="modal-symbol">
         <div class="modal-card glass-card">
             <div class="modal-header">
                 <div class="modal-title">
@@ -870,18 +926,18 @@
                     <span class="badge" id="modal-recommendation">STRONG BUY</span>
                 </div>
 
-                <div class="modal-right-controls" style="display: flex; align-items: center; gap: 10px;">
+                <div class="modal-right-controls">
                     <div class="modal-tf-group" id="modal-tf-group">
                         <button class="modal-tf-btn" data-tf="5m">5m</button>
                         <button class="modal-tf-btn" data-tf="15m">15m</button>
-                        <button class="modal-tf-btn active" data-tf="1h">1h</button>
-                        <button class="modal-tf-btn" data-tf="4h">4h</button>
+                        <button class="modal-tf-btn" data-tf="1h">1h</button>
+                        <button class="modal-tf-btn active" data-tf="4h">4h</button>
                         <button class="modal-tf-btn" data-tf="1d">1d</button>
                     </div>
                     <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-binance-modal" id="modal-binance-link" title="Open pair on Binance">
-                        ↗ Trade on Binance
+                        <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg> Trade on Binance
                     </a>
-                    <button class="btn-close" id="btn-close-modal">✕</button>
+                    <button class="btn-close" id="btn-close-modal" aria-label="Close chart"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
                 </div>
             </div>
             
@@ -912,8 +968,8 @@
                             <div class="calc-row"><span>Stop Loss (1.5x ATR):</span> <strong id="calc-sl-target">$0</strong></div>
                             <div class="calc-row"><span>Take Profit (2x Risk):</span> <strong id="calc-tp-target">$0</strong></div>
                         </div>
-                        <button class="btn btn-outline btn-sm" id="btn-copy-calc-levels" style="margin-top: 10px; width: 100%;">
-                            📋 Copy Position Levels
+                        <button class="btn btn-outline btn-sm" id="btn-copy-calc-levels">
+                            <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg> <span id="copy-calc-label">Copy Position Levels</span>
                         </button>
                     </div>
                 </div>
@@ -922,18 +978,18 @@
     </div>
 
     <!-- Square Off All Confirmation Modal -->
-    <div class="modal-overlay" id="square-off-modal" style="display:none;">
+    <div class="modal-overlay" id="square-off-modal" style="display:none;" role="dialog" aria-modal="true" aria-label="Emergency square off all positions">
         <div class="modal-card glass-card square-off-modal-card">
             <div class="modal-header">
                 <div class="modal-title">
-                    <h2>⚠️ Emergency Square Off All</h2>
+                    <h2><svg class="icon" aria-hidden="true"><use href="#i-alert-triangle"/></svg> Emergency Square Off All</h2>
                 </div>
-                <button class="btn-close" id="btn-close-square-off-modal">✕</button>
+                <button class="btn-close" id="btn-close-square-off-modal" aria-label="Close square off dialog"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
             </div>
 
             <div class="trade-modal-body">
                 <div class="square-off-warning-box">
-                    <span class="warning-icon">🚨</span>
+                    <span class="warning-icon" aria-hidden="true"><svg><use href="#i-alert-octagon"/></svg></span>
                     <div>
                         <strong style="color: var(--amber-warning); font-size: 14px;">Immediate Market Liquidation</strong>
                         <p style="margin-top: 4px; font-size: 12px; color: var(--text-secondary); line-height: 1.5;">
@@ -948,8 +1004,8 @@
 
                 <div class="trade-actions" style="margin-top: 10px;">
                     <button class="btn btn-outline" id="btn-cancel-square-off">Cancel</button>
-                    <button class="btn btn-action-panic" id="btn-confirm-square-off-all" style="flex: 2; padding: 12px 20px;">
-                        ⚡ Liquidate All Positions
+                    <button class="btn btn-action-panic" id="btn-confirm-square-off-all">
+                        <svg class="icon" aria-hidden="true"><use href="#i-bolt"/></svg> <span id="square-off-confirm-label">Liquidate All Positions</span>
                     </button>
                 </div>
             </div>
@@ -957,7 +1013,7 @@
     </div>
 
     <!-- Global Toast Notifications -->
-    <div class="toast-container" id="toast-container"></div>
+    <div class="toast-container" id="toast-container" role="status" aria-live="polite" aria-atomic="false"></div>
 
     <script src="js/api.js"></script>
     <script src="js/chart.js"></script>

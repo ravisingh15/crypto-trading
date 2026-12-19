@@ -108,16 +108,16 @@ def calculate_candle_delta_metrics(
     # 6. Volatility Tier Classification
     if natr_5m_pct >= 1.8 or avg_5m_range_pct >= 1.5:
         tier = "EXTREME"
-        tier_badge = "🔥 EXTREME"
+        tier_badge = "EXTREME"
     elif natr_5m_pct >= 1.1 or avg_5m_range_pct >= 1.0:
         tier = "HIGH"
-        tier_badge = "⚡ HIGH"
+        tier_badge = "HIGH"
     elif natr_5m_pct >= 0.7 or avg_5m_range_pct >= 0.7:
         tier = "ACTIVE"
-        tier_badge = "📈 ACTIVE"
+        tier_badge = "ACTIVE"
     else:
         tier = "LOW"
-        tier_badge = "😴 LOW"
+        tier_badge = "LOW"
 
     # 7. Exact 2:1 Scalp Trade Setup (1R Risk, 2R Reward)
     # Stop distance = 1.0 * ATR (with a 0.25% minimum floor to avoid sub-tick slippage)

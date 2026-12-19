@@ -7,6 +7,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const chartRenderer = new CanvasCandleChart('candle-chart');
 
+    // Inline SVG icon helper (sprite symbols live in index.html)
+    const iconSvg = (name, cls = "icon") => `<svg class="${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+
     // DOM Elements
     const searchInput = document.getElementById("search-input");
     const categorySelect = document.getElementById("category-select");
@@ -141,12 +144,12 @@ document.addEventListener("DOMContentLoaded", () => {
     // ----------------------------------------------------
     // Toast Notification System
     // ----------------------------------------------------
-    function showToast(message, type = 'info', icon = '⚡') {
+    function showToast(message, type = 'info', iconName = 'bolt') {
         const container = document.getElementById('toast-container');
         if (!container) return;
         const toast = document.createElement('div');
         toast.className = `toast toast-${type}`;
-        toast.innerHTML = `<span class="toast-icon">${icon}</span><span>${message}</span>`;
+        toast.innerHTML = `<span class="toast-icon">${iconSvg(iconName)}</span><span>${message}</span>`;
         container.appendChild(toast);
         soundEffects.playTone(520, 0.05);
         setTimeout(() => toast.classList.add('visible'), 10);
@@ -189,12 +192,12 @@ document.addEventListener("DOMContentLoaded", () => {
         let added = false;
         if (list.includes(symbol)) {
             list = list.filter(s => s !== symbol);
-            showToast(`Removed <strong>${symbol}</strong> from Watchlist`, 'info', '⭐');
+            showToast(`Removed <strong>${symbol}</strong> from Watchlist`, 'info', 'star');
         } else {
             list.push(symbol);
             added = true;
             soundEffects.playChime();
-            showToast(`Added <strong>${symbol}</strong> to Watchlist`, 'success', '⭐');
+            showToast(`Added <strong>${symbol}</strong> to Watchlist`, 'success', 'star');
         }
         localStorage.setItem('cypher_watchlist', JSON.stringify(list));
         updateWatchlistCount();
@@ -229,13 +232,13 @@ document.addEventListener("DOMContentLoaded", () => {
     if (btnSoundToggle && soundIcon) {
         if (!soundEffects.enabled) {
             btnSoundToggle.classList.add("muted");
-            soundIcon.textContent = "🔕";
+            soundIcon.innerHTML = iconSvg('bell-off');
         }
         btnSoundToggle.addEventListener("click", () => {
             const enabled = soundEffects.toggle();
-            soundIcon.textContent = enabled ? "🔔" : "🔕";
+            soundIcon.innerHTML = enabled ? iconSvg('bell') : iconSvg('bell-off');
             btnSoundToggle.classList.toggle("muted", !enabled);
-            showToast(`Audio alerts ${enabled ? 'enabled' : 'muted'}`, 'info', enabled ? '🔔' : '🔕');
+            showToast(`Audio alerts ${enabled ? 'enabled' : 'muted'}`, 'info', enabled ? 'bell' : 'bell-off');
             if (enabled) soundEffects.playChime();
         });
     }
@@ -378,7 +381,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const isStock = t.asset_class === "STOCK" || (t.symbol && t.symbol.endsWith("BUSDT") && t.symbol !== "BNBUSDT");
                 const displayName = t.stock_ticker || t.symbol.replace('USDT', '').replace('BUSDT', '');
                 const pillClass = isStock ? 'ticker-pill stock-pill' : 'ticker-pill';
-                const tag = isStock ? '<span style="font-size:9px; color:#c084fc; font-weight:700;">bStock</span>' : '';
+                const tag = isStock ? '<span class="ticker-tag">bStock</span>' : '';
                 return `
                     <div class="${pillClass}">
                         <span class="symbol">${displayName} ${tag}</span>
@@ -456,15 +459,15 @@ document.addEventListener("DOMContentLoaded", () => {
         const bullishRatio = ((strongBuy + buy) / total) * 100;
 
         if (bullishRatio >= 50) {
-            sentimentVal.textContent = "BULLISH 🚀";
+            sentimentVal.textContent = "BULLISH";
             sentimentVal.style.color = "var(--green-bull)";
             sentimentSub.textContent = `${bullishRatio.toFixed(0)}% pairs with Buy signals`;
         } else if (bullishRatio <= 20) {
-            sentimentVal.textContent = "BEARISH 📉";
+            sentimentVal.textContent = "BEARISH";
             sentimentVal.style.color = "var(--red-bear)";
             sentimentSub.textContent = `${(100 - bullishRatio).toFixed(0)}% neutral/sell bias`;
         } else {
-            sentimentVal.textContent = "NEUTRAL ⚖️";
+            sentimentVal.textContent = "NEUTRAL";
             sentimentVal.style.color = "var(--text-secondary)";
             sentimentSub.textContent = "Balanced market state";
         }
@@ -472,7 +475,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function renderTable() {
         if (!currentScreenerData || currentScreenerData.length === 0) {
-            tableBody.innerHTML = `<tr><td colspan="13" style="text-align:center;">No assets matched the filter criteria.</td></tr>`;
+            tableBody.innerHTML = `<tr><td colspan="13" class="empty-cell">No assets matched the filter criteria.</td></tr>`;
             recordsCount.textContent = "0 Pairs";
             return;
         }
@@ -538,10 +541,10 @@ document.addEventListener("DOMContentLoaded", () => {
         if (filtered.length === 0 && currentPreset === "WATCHLIST") {
             tableBody.innerHTML = `
                 <tr>
-                    <td colspan="13" style="text-align:center; padding: 36px 16px; color: var(--text-muted);">
-                        <div style="font-size: 24px; margin-bottom: 8px;">⭐</div>
-                        <strong style="color: var(--text-primary); font-size: 14px;">Your Watchlist is Empty</strong>
-                        <p style="margin-top: 4px; font-size: 12px;">Click the star icon (★) in the first column of any pair to pin it here.</p>
+                    <td colspan="13" class="empty-cell">
+                        <div class="empty-icon" aria-hidden="true">${iconSvg('star')}</div>
+                        <strong class="empty-title">Your Watchlist is Empty</strong>
+                        <p class="empty-text">Click the star icon in the first column of any pair to pin it here.</p>
                     </td>
                 </tr>
             `;
@@ -573,58 +576,58 @@ document.addEventListener("DOMContentLoaded", () => {
 
             // RS Alpha Badge
             let rsBadgeClass = "badge-rs-neutral";
-            let rsIcon = "⚖️";
+            let rsIcon = "scale";
             const rsRating = item.rs_rating || 50;
             if (item.rs_status === "ALPHA_LEADER") {
                 rsBadgeClass = "badge-rs-leader";
-                rsIcon = "💎";
+                rsIcon = "gem";
             } else if (item.rs_status === "OUTPERFORMING") {
                 rsBadgeClass = "badge-rs-outperform";
-                rsIcon = "📈";
+                rsIcon = "trending-up";
             } else if (item.rs_status === "LAGGING" || item.rs_status === "UNDERPERFORMING") {
                 rsBadgeClass = "badge-rs-lag";
-                rsIcon = "📉";
+                rsIcon = "trending-down";
             }
 
             return `
                 <tr>
-                    <td style="text-align:center;">
+                    <td class="cell-center">
                         <button class="btn-star ${isStarred ? 'starred' : ''}" data-symbol="${item.symbol}" title="${isStarred ? 'Remove from Watchlist' : 'Add to Watchlist'}">
-                            ★
+                            ${iconSvg('star')}
                         </button>
                     </td>
                     <td>
                         <div class="symbol-col-wrap">
                             <div class="symbol-main-row">
                                 <strong>${displayName}</strong>
-                                <button class="btn-copy-ticker" data-symbol="${item.symbol}" title="Copy ${item.symbol} to clipboard">📋</button>
+                                <button class="btn-copy-ticker" data-symbol="${item.symbol}" title="Copy ${item.symbol} to clipboard">${iconSvg('copy')}</button>
                                 <span class="badge-asset ${assetBadgeClass}">${assetBadgeText}</span>
                             </div>
                             <span class="company-subtext" title="${companySub}">${companySub}</span>
                         </div>
                     </td>
                     <td><span class="badge badge-neutral">${item.category}</span></td>
-                    <td style="font-family: monospace;">$${item.price < 1 ? item.price : item.price.toLocaleString()}</td>
+                    <td class="cell-num">$${item.price < 1 ? item.price : item.price.toLocaleString()}</td>
                     <td class="${priceChangeClass}">${priceChangeSign}${item.price_change_24h}%</td>
                     <td>
                         <div class="rsi-visual-cell">
                             <div class="rsi-num-row">
                                 <span class="${rsiClass}"><strong>${item.rsi}</strong></span>
-                                <span style="font-size:9px; color:var(--text-muted);">${item.rsi < 30 ? 'OS' : item.rsi > 70 ? 'OB' : ''}</span>
+                                <span class="rsi-flag">${item.rsi < 30 ? 'OS' : item.rsi > 70 ? 'OB' : ''}</span>
                             </div>
                             <div class="rsi-mini-track">
                                 <div class="rsi-mini-fill ${item.rsi < 35 ? 'oversold' : item.rsi > 68 ? 'overbought' : 'neutral'}" style="width: ${Math.min(100, Math.max(0, item.rsi))}%;"></div>
                             </div>
                         </div>
                     </td>
-                    <td style="font-family: monospace;" class="${item.macd_hist >= 0 ? 'positive' : 'negative'}">${item.macd_hist}</td>
-                    <td>${item.rvol >= 2.0 ? `<span class="rvol-badge-hot">🔥 ${item.rvol}x</span>` : `${item.rvol}x`}</td>
-                    <td><span class="badge-rs ${rsBadgeClass}">${rsIcon} ${rsRating}</span></td>
-                    <td style="font-family: monospace;">$${volFormatted}</td>
+                    <td class="cell-num ${item.macd_hist >= 0 ? 'positive' : 'negative'}">${item.macd_hist}</td>
+                    <td>${item.rvol >= 2.0 ? `<span class="rvol-badge-hot">${iconSvg('flame')} ${item.rvol}x</span>` : `${item.rvol}x`}</td>
+                    <td><span class="badge-rs ${rsBadgeClass}">${iconSvg(rsIcon)} ${rsRating}</span></td>
+                    <td class="cell-num">$${volFormatted}</td>
                     <td>
                         <div class="score-visual-cell">
                             <div class="rsi-num-row">
-                                <strong style="color:${item.score > 20 ? 'var(--green-bull)' : item.score < -20 ? 'var(--red-bear)' : 'var(--text-primary)'};">${item.score > 0 ? '+' : ''}${item.score}</strong>
+                                <strong class="${item.score > 20 ? 'score-pos' : item.score < -20 ? 'score-neg' : 'score-neutral'}">${item.score > 0 ? '+' : ''}${item.score}</strong>
                             </div>
                             <div class="score-mini-track">
                                 <div class="score-mini-fill ${item.score >= 0 ? 'bullish' : 'bearish'}" style="width: ${Math.min(100, Math.abs(item.score))}%;"></div>
@@ -634,8 +637,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     <td><span class="badge ${recBadge}">${item.recommendation}</span></td>
                     <td>
                         <div class="table-action-cell">
-                            <button class="btn btn-outline btn-chart" data-symbol="${item.symbol}" title="Open HD Interactive Chart">Chart 📈</button>
-                            <a href="${binanceUrl}" target="_blank" rel="noopener noreferrer" class="btn-binance-link" title="Open on Binance">↗ Binance</a>
+                            <button class="btn btn-outline btn-chart" data-symbol="${item.symbol}" title="Open HD Interactive Chart">Chart ${iconSvg('line-chart')}</button>
+                            <a href="${binanceUrl}" target="_blank" rel="noopener noreferrer" class="btn-binance-link" title="Open on Binance">${iconSvg('arrow-up-right')} Binance</a>
                         </div>
                     </td>
                 </tr>
@@ -658,9 +661,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 const sym = btn.dataset.symbol;
                 navigator.clipboard.writeText(sym).then(() => {
                     const original = btn.innerHTML;
-                    btn.innerHTML = '✓';
+                    btn.innerHTML = iconSvg('check');
                     btn.classList.add('copied');
-                    showToast(`Copied <strong>${sym}</strong> to clipboard`, 'success', '📋');
+                    showToast(`Copied <strong>${sym}</strong> to clipboard`, 'success', 'copy');
                     setTimeout(() => {
                         btn.innerHTML = original;
                         btn.classList.remove('copied');
@@ -693,10 +696,10 @@ document.addEventListener("DOMContentLoaded", () => {
         modalRecommendation.textContent = data.recommendation;
 
         modalSignalsList.innerHTML = data.signals.map(sig => `
-            <div class="signal-tag" style="background:rgba(255,255,255,0.05); padding:6px 10px; border-radius:6px; font-size:12px; border:1px solid var(--border-color);">
-                ⚡ ${sig}
+            <div class="signal-tag">
+                <span aria-hidden="true">${iconSvg('bolt')}</span><span>${sig}</span>
             </div>
-        `).join('') || '<div style="font-size:12px; color:var(--text-muted);">No major alert flags active</div>';
+        `).join('') || '<div class="signal-empty">No major alert flags active</div>';
 
         updateRiskCalculator();
         chartModal.classList.add("active");
@@ -708,7 +711,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         // Sync modal timeframe buttons with current screener timeframe
-        const timeframe = timeframeSelect.value || "1h";
+        const timeframe = timeframeSelect.value || "4h";
         currentModalTimeframe = timeframe;
         document.querySelectorAll(".modal-tf-group .modal-tf-btn").forEach(b => {
             if (b.dataset.tf === timeframe) b.classList.add("active");
@@ -722,14 +725,14 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    let currentModalTimeframe = "1h";
+    let currentModalTimeframe = "4h";
     let currentActiveTradeSetup = null;
 
     document.querySelectorAll(".modal-tf-group .modal-tf-btn").forEach(btn => {
         btn.addEventListener("click", async () => {
             document.querySelectorAll(".modal-tf-group .modal-tf-btn").forEach(b => b.classList.remove("active"));
             btn.classList.add("active");
-            currentModalTimeframe = btn.dataset.tf || "1h";
+            currentModalTimeframe = btn.dataset.tf || "4h";
             const sym = selectedSymbolData ? selectedSymbolData.symbol : null;
             if (sym) {
                 const klineRes = await window.cryptoAPI.getSymbolKlines(sym, currentModalTimeframe, 100);
@@ -766,11 +769,13 @@ document.addEventListener("DOMContentLoaded", () => {
         modalRecommendation.textContent = `${setup.direction} SETUP`;
 
         modalSignalsList.innerHTML = `
-            <div class="signal-tag" style="background:rgba(0,210,255,0.1); padding:8px 12px; border-radius:6px; font-size:12px; border:1px solid rgba(0,210,255,0.3); color:#00d2ff;">
-                ⚡ Strategy: <strong>${setup.strategy || 'Algorithm'}</strong> (${setup.direction})
+            <div class="signal-tag signal-tag-accent">
+                <span aria-hidden="true">${iconSvg('bolt')}</span>
+                <span>Strategy: <strong>${setup.strategy || 'Algorithm'}</strong> (${setup.direction})</span>
             </div>
-            <div class="signal-tag" style="background:rgba(255,255,255,0.05); padding:8px 12px; border-radius:6px; font-size:12px; border:1px solid var(--border-color);">
-                📍 Entry: <strong>$${setup.entry}</strong> | 🛑 SL: <strong style="color:var(--red-bear);">$${setup.sl}</strong> | 🎯 TP: <strong style="color:var(--green-bull);">$${setup.tp}</strong>
+            <div class="signal-tag">
+                <span aria-hidden="true">${iconSvg('crosshair')}</span>
+                <span>Entry: <strong>$${setup.entry}</strong> · SL: <strong style="color:var(--red-bear);">$${setup.sl}</strong> · TP: <strong style="color:var(--green-bull);">$${setup.tp}</strong></span>
             </div>
         `;
 
@@ -781,7 +786,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         chartModal.classList.add("active");
 
-        const timeframe = timeframeSelect.value || "1h";
+        const timeframe = timeframeSelect.value || "4h";
         currentModalTimeframe = timeframe;
         document.querySelectorAll(".modal-tf-group .modal-tf-btn").forEach(b => {
             if (b.dataset.tf === timeframe) b.classList.add("active");
@@ -827,8 +832,8 @@ document.addEventListener("DOMContentLoaded", () => {
             const text = `[CYPHERSCREEN] ${sym} | Position Size: ${calcPosSize.textContent} | Stop Loss: ${calcSlTarget.textContent} | Take Profit: ${calcTpTarget.textContent}`;
             navigator.clipboard.writeText(text).then(() => {
                 const old = btnCopyCalcLevels.innerHTML;
-                btnCopyCalcLevels.innerHTML = '✓ Levels Copied!';
-                showToast(`Copied position sizing levels for <strong>${sym}</strong>`, 'success', '📋');
+                btnCopyCalcLevels.innerHTML = `${iconSvg('check')} Levels Copied!`;
+                showToast(`Copied position sizing levels for <strong>${sym}</strong>`, 'success', 'copy');
                 setTimeout(() => { btnCopyCalcLevels.innerHTML = old; }, 1500);
             });
         });
@@ -853,6 +858,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 b.classList.remove('active');
             }
         });
+
+        // Keep the active tab visible inside the horizontally scrollable nav
+        const activeTabBtn = [...tabBtns].find(b => b.dataset.tab === tab);
+        if (activeTabBtn && typeof activeTabBtn.scrollIntoView === 'function') {
+            activeTabBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
 
         // Hide all panels first
         if (screenerPanel) screenerPanel.style.display = 'none';
@@ -903,6 +914,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const directionFilter = document.getElementById('direction-filter');
     const signalSearchInput = document.getElementById('signal-search-input');
     const signalMtfFilter = document.getElementById('signal-mtf-filter');
+    const signalMtfLabel = document.getElementById('signal-mtf-label');
     const signalTierFilter = document.getElementById('signal-tier-filter');
     const signalCardsGrid = document.getElementById('signal-cards-grid');
     const signalRecordsCount = document.getElementById('signal-records-count');
@@ -912,6 +924,25 @@ document.addEventListener("DOMContentLoaded", () => {
     let currentSignals = [];
 
     btnScanSignals.addEventListener('click', scanTradeSignals);
+
+    const HTF_INTERVAL_MAP = {
+        '5m': '1h',
+        '15m': '1h',
+        '1h': '4h',
+        '4h': '1d',
+        '1d': '1w',
+    };
+
+    function updateSignalMtfLabel() {
+        if (!signalMtfLabel || !signalTimeframeSelect) return;
+        const htf = HTF_INTERVAL_MAP[signalTimeframeSelect.value] || '4h';
+        signalMtfLabel.textContent = `HTF (${htf.toUpperCase()}) Trend:`;
+    }
+
+    if (signalTimeframeSelect) {
+        signalTimeframeSelect.addEventListener('change', updateSignalMtfLabel);
+    }
+    updateSignalMtfLabel();
 
     async function scanTradeSignals() {
         const interval = signalTimeframeSelect.value;
@@ -927,7 +958,7 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
         `;
         btnScanSignals.disabled = true;
-        btnScanSignals.textContent = '⏳ Scanning...';
+        btnScanSignals.innerHTML = `<span class="scan-icon">${iconSvg('refresh')}</span> Scanning...`;
 
         try {
             const res = await window.cryptoAPI.getTradeSignals(interval, rr, 3, minConfidence, assetClass);
@@ -937,13 +968,13 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch (err) {
             signalCardsGrid.innerHTML = `
                 <div class="signal-loading glass-card">
-                    <p style="color: var(--red-bear);">❌ Failed to scan signals. Is the backend running?</p>
+                    <p style="color: var(--red-bear);">${iconSvg('circle-x')} Failed to scan signals. Is the backend running?</p>
                 </div>
             `;
         }
 
         btnScanSignals.disabled = false;
-        btnScanSignals.innerHTML = '<span class="scan-icon">🎯</span> Scan Now';
+        btnScanSignals.innerHTML = `<span class="scan-icon">${iconSvg('target')}</span> Scan Now`;
     }
 
     function renderSignalCards() {
@@ -979,12 +1010,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Tier / Profitability Filter
         const tierVal = signalTierFilter ? signalTierFilter.value : 'ALL';
+        const getSignalTier = (s) => s.strategy_tier || s.tier || 'B';
         if (tierVal === 'PROFITABLE') {
-            filtered = filtered.filter(s => s.tier === 'A+' || s.tier === 'A' || s.tier === 'B+' || (s.historical_pf && s.historical_pf >= 1.0));
+            filtered = filtered.filter(s => {
+                const tier = getSignalTier(s);
+                return tier === 'A+' || tier === 'A' || tier === 'B+' || (Number.isFinite(s.historical_pf) && s.historical_pf > 1.0);
+            });
         } else if (tierVal === 'A_PLUS') {
-            filtered = filtered.filter(s => s.tier === 'A+');
-        } else if (tierVal === 'TIER_A') {
-            filtered = filtered.filter(s => s.tier === 'A+' || s.tier === 'A');
+            filtered = filtered.filter(s => getSignalTier(s) === 'A+');
+        } else if (tierVal === 'TIER_A' || tierVal === 'A') {
+            filtered = filtered.filter(s => getSignalTier(s) === 'A+' || getSignalTier(s) === 'A');
         }
 
         signalRecordsCount.textContent = `${filtered.length} Active Signal${filtered.length !== 1 ? 's' : ''}`;
@@ -1011,25 +1046,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
             // MTF Bias Badge
             let mtfClass = 'neutral';
-            let mtfIcon = '⚪';
             if (sig.htf_bias === 'BULL') {
                 mtfClass = sig.htf_aligned ? 'aligned' : 'neutral';
-                mtfIcon = '🟢';
             } else if (sig.htf_bias === 'BEAR') {
                 mtfClass = sig.htf_aligned ? 'aligned' : 'conflicted';
-                mtfIcon = '🔴';
             }
-            const mtfBadge = `<span class="mtf-badge ${mtfClass}" title="Higher Timeframe (${sig.htf_interval || '4h'}) Trend: ${sig.htf_bias || 'NEUTRAL'}">${mtfIcon} 4h: ${sig.htf_bias || 'NEUTRAL'}</span>`;
+            const mtfBadge = `<span class="mtf-badge ${mtfClass}" title="Higher Timeframe (${sig.htf_interval || '4h'}) Trend: ${sig.htf_bias || 'NEUTRAL'}">${sig.htf_interval || '4h'}: ${sig.htf_bias || 'NEUTRAL'}</span>`;
 
-            // Strategy Tier Badge
-            const tier = sig.tier || 'B';
+            // Strategy Tier Badge (stats match the scanned timeframe)
+            const tier = sig.strategy_tier || sig.tier || 'B';
             let tierCssClass = 'tier-b';
             if (tier === 'A+') tierCssClass = 'tier-a-plus';
             else if (tier === 'A') tierCssClass = 'tier-a';
             else if (tier === 'B+') tierCssClass = 'tier-b-plus';
             else if (tier === 'C') tierCssClass = 'tier-c';
-            const pfText = sig.historical_pf ? `PF ${sig.historical_pf.toFixed(2)}` : 'PF 1.00';
-            const tierBadge = `<span class="tier-badge ${tierCssClass}" title="Strategy Tier ${tier} (Backtested PF: ${pfText})">★ Tier ${tier} · ${pfText}</span>`;
+            const statsTf = sig.backtest_timeframe || '1H';
+            const statsN = sig.historical_n ? `, n=${sig.historical_n}` : '';
+            const smallSample = sig.historical_n && sig.historical_n < 30 ? ' (small sample)' : '';
+            const pfValue = sig.historical_pf ? sig.historical_pf.toFixed(2) : '1.00';
+            const pfText = `${statsTf} PF ${pfValue}`;
+            const tierBadge = `<span class="tier-badge ${tierCssClass}" title="Strategy Tier ${tier} — ${statsTf} backtest: PF ${pfValue}, WR ${sig.historical_wr || '—'}%${statsN}${smallSample}">${iconSvg('star')} Tier ${tier} · ${pfText}${statsN}</span>`;
 
             // Freshness
             let freshnessClass, freshnessLabel;
@@ -1085,17 +1121,17 @@ document.addEventListener("DOMContentLoaded", () => {
                     <div class="signal-card-body">
                         <div class="price-levels">
                             <div class="price-level sl">
-                                <span class="price-level-label">🛑 Stop Loss</span>
+                                <span class="price-level-label">${iconSvg('octagon-x')} Stop Loss</span>
                                 <span class="price-level-value">$${fmt(sig.stop_loss)}</span>
                                 <span class="price-level-pct">${slLabel}</span>
                             </div>
                             <div class="price-level entry">
-                                <span class="price-level-label">📍 Entry</span>
+                                <span class="price-level-label">${iconSvg('crosshair')} Entry</span>
                                 <span class="price-level-value">$${fmt(sig.entry_price)}</span>
                                 <span class="price-level-pct">R:R ${sig.rr_ratio}x</span>
                             </div>
                             <div class="price-level tp">
-                                <span class="price-level-label">🎯 Take Profit</span>
+                                <span class="price-level-label">${iconSvg('target')} Take Profit</span>
                                 <span class="price-level-value">$${fmt(sig.take_profit)}</span>
                                 <span class="price-level-pct">${tpLabel}</span>
                             </div>
@@ -1122,19 +1158,19 @@ document.addEventListener("DOMContentLoaded", () => {
                         <div class="signal-meta-row">
                             <span class="signal-meta-item">RSI: ${sig.rsi || '—'}</span>
                             <span class="signal-meta-item">RVOL: ${sig.rvol || '—'}x</span>
-                            ${sig.historical_wr ? `<span class="signal-meta-item" style="color:var(--accent-cyan); font-weight:600;">WR: ${sig.historical_wr}%</span>` : ''}
+                            ${sig.historical_wr ? `<span class="signal-meta-item" style="color:var(--accent-cyan); font-weight:600;">${sig.backtest_timeframe || '1H'} WR: ${sig.historical_wr}%${sig.historical_n ? ` (n=${sig.historical_n})` : ''}</span>` : ''}
                         </div>
                     </div>
 
                     <div class="signal-actions-row">
                         <button class="btn-view-signal-chart" data-symbol="${sig.symbol}" data-strategy="${sig.strategy}" data-direction="${sig.direction}" data-entry="${sig.entry_price}" data-sl="${sig.stop_loss}" data-tp="${sig.take_profit}" data-asset="${sig.asset_class}" data-company="${companyName}">
-                            📈 Chart
+                            Chart ${iconSvg('line-chart')}
                         </button>
                         <button class="btn-copy-setup" data-symbol="${sig.symbol}" data-strategy="${sig.strategy}" data-direction="${sig.direction}" data-entry="${sig.entry_price}" data-sl="${sig.stop_loss}" data-tp="${sig.take_profit}" data-rr="${sig.rr_ratio}" title="Copy complete trade setup">
-                            📋 Copy
+                            Copy ${iconSvg('copy')}
                         </button>
                         <a href="${getBinanceTradeUrl(sig.symbol, false)}" target="_blank" rel="noopener noreferrer" class="btn-binance-link" title="Open on Binance">
-                            ↗ Binance
+                            ${iconSvg('arrow-up-right')} Binance
                         </a>
                     </div>
                 </div>
@@ -1147,8 +1183,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 const text = `[CYPHERSCREEN] ${btn.dataset.symbol} ${btn.dataset.direction} | Strategy: ${btn.dataset.strategy} | Entry: $${btn.dataset.entry} | SL: $${btn.dataset.sl} | TP: $${btn.dataset.tp} | R:R ${btn.dataset.rr}`;
                 navigator.clipboard.writeText(text).then(() => {
                     const original = btn.innerHTML;
-                    btn.innerHTML = '✓ Copied';
-                    showToast(`Copied <strong>${btn.dataset.symbol}</strong> setup to clipboard`, 'success', '📋');
+                    btn.innerHTML = `${iconSvg('check')} Copied`;
+                    showToast(`Copied <strong>${btn.dataset.symbol}</strong> setup to clipboard`, 'success', 'copy');
                     setTimeout(() => { btn.innerHTML = original; }, 1500);
                 });
             });
@@ -1259,7 +1295,7 @@ document.addEventListener("DOMContentLoaded", () => {
         `;
         if (btnScanDelta) {
             btnScanDelta.disabled = true;
-            btnScanDelta.innerHTML = '<span class="scan-icon">⏳</span> Scanning...';
+            btnScanDelta.innerHTML = `<span class="scan-icon">${iconSvg('refresh')}</span> Scanning...`;
         }
 
         try {
@@ -1272,14 +1308,14 @@ document.addEventListener("DOMContentLoaded", () => {
             console.error("Delta scan error:", err);
             deltaCardsGrid.innerHTML = `
                 <div class="signal-loading glass-card">
-                    <p style="color: var(--red-bear);">❌ Failed to scan High Delta Futures. Is backend running?</p>
+                    <p style="color: var(--red-bear);">${iconSvg('circle-x')} Failed to scan High Delta Futures. Is backend running?</p>
                 </div>
             `;
         }
 
         if (btnScanDelta) {
             btnScanDelta.disabled = false;
-            btnScanDelta.innerHTML = '<span class="scan-icon">⚡</span> Scan 5m Futures';
+            btnScanDelta.innerHTML = `<span class="scan-icon">${iconSvg('bolt')}</span> Scan 5m Futures`;
         }
     }
 
@@ -1399,13 +1435,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     <div class="delta-card-actions">
                         <button class="btn-delta-chart" data-symbol="${item.symbol}">
-                            📈 5m Chart
+                            5m Chart ${iconSvg('line-chart')}
                         </button>
                         <button class="btn-copy-setup" data-symbol="${item.symbol}" data-strategy="5m High Delta Scalp" data-direction="${setup.direction}" data-entry="${setup.entry}" data-sl="${setup.stop_loss}" data-tp="${setup.take_profit}" data-rr="${setup.rr_ratio || '2:1'}" title="Copy scalp levels">
-                            📋 Copy
+                            Copy ${iconSvg('copy')}
                         </button>
                         <a href="${getBinanceTradeUrl(item.symbol, true)}" target="_blank" rel="noopener noreferrer" class="btn-binance-link" title="Open Futures on Binance">
-                            ↗ Futures
+                            ${iconSvg('arrow-up-right')} Futures
                         </a>
                     </div>
                 </div>
@@ -1418,8 +1454,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 const text = `[CYPHERSCREEN] ${btn.dataset.symbol} 5m Scalp ${btn.dataset.direction} | Entry: $${btn.dataset.entry} | SL: $${btn.dataset.sl} | TP: $${btn.dataset.tp} | R:R ${btn.dataset.rr}`;
                 navigator.clipboard.writeText(text).then(() => {
                     const original = btn.innerHTML;
-                    btn.innerHTML = '✓ Copied';
-                    showToast(`Copied <strong>${btn.dataset.symbol}</strong> scalp setup`, 'success', '📋');
+                    btn.innerHTML = `${iconSvg('check')} Copied`;
+                    showToast(`Copied <strong>${btn.dataset.symbol}</strong> scalp setup`, 'success', 'copy');
                     setTimeout(() => { btn.innerHTML = original; }, 1500);
                 });
             });
@@ -1488,11 +1524,11 @@ document.addEventListener("DOMContentLoaded", () => {
             portfolioTotalValue.textContent = '$0.00';
             portfolioAssetCount.textContent = 'API Error';
             portfolioTradeStatus.className = 'portfolio-status-label no-trade';
-            portfolioTradeStatus.textContent = '⚠️ API Key Error';
+            portfolioTradeStatus.textContent = 'API Key Error';
 
             walletAssetsGrid.innerHTML = `
                 <div class="wallet-error glass-card">
-                    <p style="color: var(--red-bear); font-weight: 600; margin-bottom: 8px;">❌ ${res.error}</p>
+                    <p style="color: var(--red-bear); font-weight: 600; margin-bottom: 8px;">${iconSvg('circle-x')} ${res.error}</p>
                     <p style="font-size: 12px; color: var(--text-muted);">Please check your API_KEY and SECRET_KEY in <code>.env</code> and ensure Spot trading permissions are enabled.</p>
                 </div>
             `;
@@ -1505,10 +1541,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (res.can_trade) {
             portfolioTradeStatus.className = 'portfolio-status-label can-trade';
-            portfolioTradeStatus.textContent = '🟢 Spot Trading Enabled';
+            portfolioTradeStatus.textContent = 'Spot Trading Enabled';
         } else {
             portfolioTradeStatus.className = 'portfolio-status-label no-trade';
-            portfolioTradeStatus.textContent = '🟡 Read-Only API';
+            portfolioTradeStatus.textContent = 'Read-Only API';
         }
 
         if (!res.balances || res.balances.length === 0) {
@@ -1643,7 +1679,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 holdTimer = null;
                 btnConfirmTrade.classList.remove('holding');
                 btnConfirmTrade.classList.add('confirmed');
-                holdText.textContent = '⏳ Placing Order...';
+                holdText.textContent = 'Placing Order...';
                 btnConfirmTrade.disabled = true;
 
                 executeLiveTrade();
@@ -1669,7 +1705,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (amount <= 0) {
             tradeResult.style.display = 'block';
             tradeResult.className = 'trade-result error';
-            tradeResultContent.innerHTML = `<strong>❌ Enter a valid amount</strong>`;
+            tradeResultContent.innerHTML = `<strong>${iconSvg('circle-x')} Enter a valid amount</strong>`;
             resetHoldButton();
             return;
         }
@@ -1693,13 +1729,13 @@ document.addEventListener("DOMContentLoaded", () => {
         if (res.error) {
             tradeResult.className = 'trade-result error';
             tradeResultContent.innerHTML = `
-                <strong>❌ Order Execution Failed</strong><br>
+                <strong>${iconSvg('circle-x')} Order Execution Failed</strong><br>
                 <span>${res.error}</span>
             `;
             resetHoldButton();
         } else {
             tradeResult.className = 'trade-result success';
-            let msg = `<strong>✅ ${res.message}</strong><br>`;
+            let msg = `<strong>${iconSvg('circle-check')} ${res.message}</strong><br>`;
             if (res.entry_order) {
                 msg += `Entry Order ID: <code>${res.entry_order.orderId || 'Filled'}</code><br>`;
             }
@@ -1709,7 +1745,7 @@ document.addEventListener("DOMContentLoaded", () => {
             tradeResultContent.innerHTML = msg;
 
             btnConfirmTrade.disabled = true;
-            holdText.textContent = '✓ Executed';
+            holdText.textContent = 'Executed';
 
             // Refresh wallet if opened
             walletLoadedOnce = false;
@@ -1741,6 +1777,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const btnCancelSquareOff = document.getElementById('btn-cancel-square-off');
     const btnCloseSquareOffModal = document.getElementById('btn-close-square-off-modal');
     const btnConfirmSquareOffAll = document.getElementById('btn-confirm-square-off-all');
+    const squareOffConfirmLabel = document.getElementById('square-off-confirm-label');
+
+    // Swap only the text label so the button's inline SVG icon stays intact
+    const setSquareOffLabel = (text) => {
+        if (squareOffConfirmLabel) squareOffConfirmLabel.textContent = text;
+        else if (btnConfirmSquareOffAll) btnConfirmSquareOffAll.textContent = text;
+    };
 
     // Capital & Health Stats
     const botStatTotalCapInput = document.getElementById('bot-stat-total-cap-input');
@@ -1786,6 +1829,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const botCfgPaper = document.getElementById('bot-cfg-paper');
     const btnSaveBotConfig = document.getElementById('btn-save-bot-config');
+    const btnSaveBotConfigLabel = document.getElementById('btn-save-bot-config-label');
+
+    const setSaveBotLabel = (text) => {
+        if (btnSaveBotConfigLabel) btnSaveBotConfigLabel.textContent = text;
+        else if (btnSaveBotConfig) btnSaveBotConfig.textContent = text;
+    };
 
     // Positions & Journal
     const botPositionsList = document.getElementById('bot-positions-list');
@@ -1874,11 +1923,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (btnSaveBotConfig) {
         btnSaveBotConfig.addEventListener('click', async () => {
             btnSaveBotConfig.disabled = true;
-            btnSaveBotConfig.textContent = '⏳ Saving...';
+            setSaveBotLabel('Saving...');
             await saveBotConfig();
-            btnSaveBotConfig.textContent = '✅ Saved!';
+            setSaveBotLabel('Saved!');
             setTimeout(() => {
-                btnSaveBotConfig.textContent = '💾 Save Configuration';
+                setSaveBotLabel('Save Configuration');
                 btnSaveBotConfig.disabled = false;
             }, 1500);
             await loadBotStatus();
@@ -1903,7 +1952,7 @@ document.addEventListener("DOMContentLoaded", () => {
             try {
                 await saveBotConfig();
                 const res = await window.cryptoAPI.scanBotNow();
-                if (scanNowLabel) scanNowLabel.textContent = '✅ Done!';
+                if (scanNowLabel) scanNowLabel.textContent = 'Done!';
                 setTimeout(() => {
                     if (scanNowLabel) scanNowLabel.textContent = originalText;
                     btnBotScanNow.disabled = false;
@@ -1965,18 +2014,18 @@ document.addEventListener("DOMContentLoaded", () => {
     if (btnConfirmSquareOffAll) {
         btnConfirmSquareOffAll.addEventListener('click', async () => {
             btnConfirmSquareOffAll.disabled = true;
-            btnConfirmSquareOffAll.textContent = '⏳ Liquidating...';
+            setSquareOffLabel('Liquidating...');
 
             try {
                 const res = await window.cryptoAPI.squareOffAll();
                 closeSquareOffModal();
                 btnConfirmSquareOffAll.disabled = false;
-                btnConfirmSquareOffAll.textContent = '⚡ Liquidate All Positions';
+                setSquareOffLabel('Liquidate All Positions');
                 await loadBotStatus();
             } catch (err) {
                 console.error("Square off all failed:", err);
                 btnConfirmSquareOffAll.disabled = false;
-                btnConfirmSquareOffAll.textContent = 'Error';
+                setSquareOffLabel('Error');
             }
         });
     }
@@ -1984,12 +2033,12 @@ document.addEventListener("DOMContentLoaded", () => {
     // Emergency Panic Stop (Stop Bot + Square Off All)
     if (btnBotPanic) {
         btnBotPanic.addEventListener('click', async () => {
-            if (confirm("🚨 EMERGENCY PANIC STOP: Are you sure you want to stop the Auto-Trader and liquidate ALL open positions immediately at market mark price?")) {
+            if (confirm("EMERGENCY PANIC STOP: Are you sure you want to stop the Auto-Trader and liquidate ALL open positions immediately at market mark price?")) {
                 btnBotPanic.disabled = true;
-                btnBotPanic.textContent = '⏳ Panic Stopping...';
+                btnBotPanic.innerHTML = `<span class="btn-action-icon">${iconSvg('refresh')}</span> Panic Stopping...`;
                 await window.cryptoAPI.emergencyStopBot();
                 setTimeout(async () => {
-                    btnBotPanic.innerHTML = '<span class="btn-action-icon">🛑</span> Panic Stop';
+                    btnBotPanic.innerHTML = `<span class="btn-action-icon">${iconSvg('octagon-x')}</span> Panic Stop`;
                     btnBotPanic.disabled = false;
                     await loadBotStatus();
                 }, 1000);
@@ -2044,9 +2093,9 @@ document.addEventListener("DOMContentLoaded", () => {
             max_positions: parseInt(botCfgMaxPos ? botCfgMaxPos.value : 3) || 3,
             max_daily_loss: parseFloat(botCfgMaxLoss ? botCfgMaxLoss.value : 50) || 50,
             max_total_exposure: parseFloat(botCfgMaxExposure ? botCfgMaxExposure.value : 500) || 500,
-            scan_interval_minutes: parseInt(botCfgInterval ? botCfgInterval.value : 60) || 60,
+            scan_interval_minutes: parseInt(botCfgInterval ? botCfgInterval.value : 240) || 240,
             cooldown_hours: parseInt(botCfgCooldown ? botCfgCooldown.value : 4) || 4,
-            candle_interval: botCfgTimeframe ? botCfgTimeframe.value : '1h',
+            candle_interval: botCfgTimeframe ? botCfgTimeframe.value : '4h',
         };
         await window.cryptoAPI.updateBotConfig(config);
     }
@@ -2109,7 +2158,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         if (botStatPnlSub) {
             const target = config.daily_profit_target || 100;
-            botStatPnlSub.textContent = `Goal: $${target.toFixed(2)} (${dailyPnl >= target ? '🎯 HIT!' : `${Math.round(Math.max(0, dailyPnl)/target*100)}%`})`;
+            botStatPnlSub.textContent = `Goal: $${target.toFixed(2)} (${dailyPnl >= target ? 'HIT!' : `${Math.round(Math.max(0, dailyPnl)/target*100)}%`})`;
         }
 
         if (capitalBarRatio) {
@@ -2151,7 +2200,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (botCfgMarket) botCfgMarket.value = config.market_type || 'futures';
         if (botCfgAsset) botCfgAsset.value = config.asset_filter || 'all';
         if (botCfgStrategy) botCfgStrategy.value = config.strategy_filter || 'ALL';
-        if (botCfgTimeframe) botCfgTimeframe.value = config.candle_interval || '1h';
+        if (botCfgTimeframe) botCfgTimeframe.value = config.candle_interval || '4h';
         if (botCfgTrailingEnabled) botCfgTrailingEnabled.checked = config.trailing_stop_enabled === true;
         if (botCfgTrailingCallback) botCfgTrailingCallback.value = config.trailing_stop_callback_pct || 1.5;
         if (botCfgMtfEnabled) botCfgMtfEnabled.checked = config.mtf_filter_enabled !== false;
@@ -2197,7 +2246,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const roiPct = pos.amount_usdt > 0 ? (pnl / pos.amount_usdt * 100) : 0;
             const paperTag = pos.paper ? '<span class="paper-tag">PAPER</span>' : '<span class="live-tag">LIVE</span>';
             const levTag = pos.leverage > 1 ? `<span class="lev-tag">${pos.leverage}x</span>` : '';
-            const trailingTag = pos.trailing_sl ? `<span class="trailing-tag" title="Trailing SL active at $${fmt(pos.trailing_sl)}">🚀 TSL: $${fmt(pos.trailing_sl)}</span>` : '';
+            const trailingTag = pos.trailing_sl ? `<span class="trailing-tag" title="Trailing SL active at $${fmt(pos.trailing_sl)}">${iconSvg('rocket')} TSL: $${fmt(pos.trailing_sl)}</span>` : '';
             const stratTag = pos.strategy ? `<span class="strat-tag">${pos.strategy}</span>` : '';
 
             return `
@@ -2212,10 +2261,10 @@ document.addEventListener("DOMContentLoaded", () => {
                         <div class="bot-pos-header-right" style="display:flex; align-items:center; gap:6px;">
                             <span class="direction-badge ${dirClass}">${dirLabel}</span>
                             <button class="btn-pos-chart" data-symbol="${pos.symbol}" data-entry="${pos.entry_price}" data-sl="${pos.trailing_sl || pos.stop_loss}" data-tp="${pos.take_profit}" data-strategy="${pos.strategy || ''}" data-direction="${isLong ? 'LONG' : 'SHORT'}" title="View Position Chart">
-                                📈 Chart
+                                Chart ${iconSvg('line-chart')}
                             </button>
                             <button class="btn-pos-square-off" data-symbol="${pos.symbol}" title="Liquidate this position now">
-                                ⚡ Close
+                                Close ${iconSvg('bolt')}
                             </button>
                         </div>
                     </div>
@@ -2263,14 +2312,14 @@ document.addEventListener("DOMContentLoaded", () => {
                 const sym = btn.dataset.symbol;
                 if (!sym) return;
                 btn.disabled = true;
-                btn.textContent = '⏳';
+                btn.innerHTML = iconSvg('refresh');
                 try {
                     await window.cryptoAPI.squareOffPosition(sym);
                     await loadBotStatus();
                 } catch (err) {
                     console.error("Individual square off failed:", err);
                     btn.disabled = false;
-                    btn.textContent = '⚡ Close';
+                    btn.innerHTML = `${iconSvg('bolt')} Close`;
                 }
             });
         });
@@ -2299,21 +2348,21 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const typeIcons = {
-            'SIGNAL': '🎯',
-            'EXECUTE': '⚡',
-            'OCO_PLACED': '🛡️',
-            'CLOSED': '✅',
-            'SQUARE_OFF': '⚡',
-            'SQUARE_OFF_ALL': '⚠️',
-            'TRAILING_SL': '🚀',
-            'FILTERED': '🔽',
-            'RISK_BLOCKED': '🚫',
-            'CYCLE': '🔄',
-            'BOT': '🤖',
-            'START': '▶️',
-            'STOP': '⏹️',
-            'EMERGENCY_STOP': '🚨',
-            'THROTTLE': '📉',
+            'SIGNAL': 'target',
+            'EXECUTE': 'bolt',
+            'OCO_PLACED': 'shield',
+            'CLOSED': 'circle-check',
+            'SQUARE_OFF': 'bolt',
+            'SQUARE_OFF_ALL': 'alert-triangle',
+            'TRAILING_SL': 'rocket',
+            'FILTERED': 'filter',
+            'RISK_BLOCKED': 'ban',
+            'CYCLE': 'refresh',
+            'BOT': 'bot',
+            'START': 'play',
+            'STOP': 'square',
+            'EMERGENCY_STOP': 'alert-octagon',
+            'THROTTLE': 'trending-down',
         };
 
         const typeColors = {
@@ -2335,7 +2384,7 @@ document.addEventListener("DOMContentLoaded", () => {
         };
 
         botLogEntries.innerHTML = filtered.map(entry => {
-            const icon = typeIcons[entry.type] || '📋';
+            const icon = iconSvg(typeIcons[entry.type] || 'list');
             const color = typeColors[entry.type] || 'var(--text-secondary)';
             const time = entry.timestamp ? entry.timestamp.split(' ')[1] : '';
 

@@ -63,7 +63,7 @@ class CryptoAPI {
         }
     }
 
-    async getScreenerData(interval = "1h", category = "ALL", assetClass = "ALL", minVolume = 0) {
+    async getScreenerData(interval = "4h", category = "ALL", assetClass = "ALL", minVolume = 0) {
         try {
             const params = new URLSearchParams({ interval, category, asset_class: assetClass, min_volume: minVolume });
             const response = await this._fetch(`${this.baseURL}/api/screener?${params}`);
@@ -75,7 +75,7 @@ class CryptoAPI {
         }
     }
 
-    async getSymbolKlines(symbol, interval = "1h", limit = 100) {
+    async getSymbolKlines(symbol, interval = "4h", limit = 100) {
         try {
             const response = await this._fetch(`${this.baseURL}/api/klines/${encodeURIComponent(symbol)}?interval=${interval}&limit=${limit}`);
             if (!response.ok) throw new Error(`Failed to fetch klines for ${symbol}`);
@@ -86,7 +86,7 @@ class CryptoAPI {
         }
     }
 
-    async getTradeSignals(interval = "1h", rr = "1:2.0", lookback = 3, minConfidence = 0, assetClass = "ALL", mtfAligned = false) {
+    async getTradeSignals(interval = "4h", rr = "1:1.75 Opt", lookback = 3, minConfidence = 0, assetClass = "ALL", mtfAligned = false) {
         try {
             const params = new URLSearchParams({
                 interval,

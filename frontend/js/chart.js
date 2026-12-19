@@ -17,7 +17,7 @@ class CanvasCandleChart {
         // State
         this.klines = [];
         this.symbol = "BTCUSDT";
-        this.timeframe = "1h";
+        this.timeframe = "4h";
         this.tradeSetup = null; // { entry, sl, tp, direction, rr }
         this.hoveredIndex = null;
         this.mousePos = null;
@@ -77,7 +77,10 @@ class CanvasCandleChart {
     }
 
     _getPadding() {
-        return { top: 34, right: 68, bottom: 26, left: 16 };
+        // Narrow canvases (mobile chart modal) need a taller HUD band so the
+        // two-line readout never sits on top of the price pane.
+        const narrow = (this.cssWidth || 800) < 620;
+        return { top: narrow ? 52 : 34, right: 68, bottom: 26, left: 16 };
     }
 
     formatPrice(price) {
@@ -124,7 +127,7 @@ class CanvasCandleChart {
         }
     }
 
-    render(klines, symbol = "BTCUSDT", tradeSetup = null, timeframe = "1h") {
+    render(klines, symbol = "BTCUSDT", tradeSetup = null, timeframe = "4h") {
         if (!this.canvas) return;
         this.klines = klines || [];
         this.symbol = symbol;
@@ -173,13 +176,13 @@ class CanvasCandleChart {
         const candleWidth = Math.max(2, candleSlot * 0.68);
 
         // 1. Clear Background
-        ctx.fillStyle = '#07090e';
+        ctx.fillStyle = '#0d0b0a';
         ctx.fillRect(0, 0, width, height);
 
-        // Subtle gradient background
+        // Subtle warm surface gradient
         const grad = ctx.createLinearGradient(0, 0, 0, height);
-        grad.addColorStop(0, 'rgba(15, 23, 42, 0.45)');
-        grad.addColorStop(1, 'rgba(7, 9, 14, 0.95)');
+        grad.addColorStop(0, 'rgba(20, 18, 16, 0.55)');
+        grad.addColorStop(1, 'rgba(13, 11, 10, 0.96)');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, width, height);
 
@@ -214,7 +217,7 @@ class CanvasCandleChart {
         const getY = (p) => padding.top + pricePaneHeight - (((p - minPrice) / priceSpan) * pricePaneHeight);
 
         // 3. Price Grid Lines & Axis
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+        ctx.strokeStyle = 'rgba(244, 238, 227, 0.055)';
         ctx.lineWidth = 1;
         ctx.setLineDash([3, 4]);
 
@@ -229,8 +232,8 @@ class CanvasCandleChart {
             ctx.stroke();
 
             // Price text
-            ctx.fillStyle = '#64748b';
-            ctx.font = '10px "Inter", monospace';
+            ctx.fillStyle = '#8d8477';
+            ctx.font = '10px "Geist Mono", monospace';
             ctx.textAlign = 'left';
             ctx.fillText(this.formatPrice(priceVal), width - padding.right + 6, y + 3);
         }
@@ -248,19 +251,19 @@ class CanvasCandleChart {
             const tpY = getY(tp);
 
             // Shaded Risk Box
-            ctx.fillStyle = 'rgba(244, 63, 94, 0.12)';
+            ctx.fillStyle = 'rgba(255, 107, 118, 0.12)';
             const riskTop = Math.min(entryY, slY);
             const riskH = Math.abs(entryY - slY);
             ctx.fillRect(padding.left, riskTop, chartWidth, riskH);
 
             // Shaded Reward Box
-            ctx.fillStyle = 'rgba(16, 185, 129, 0.12)';
+            ctx.fillStyle = 'rgba(60, 224, 161, 0.11)';
             const rewardTop = Math.min(entryY, tpY);
             const rewardH = Math.abs(entryY - tpY);
             ctx.fillRect(padding.left, rewardTop, chartWidth, rewardH);
 
             // Entry Line
-            ctx.strokeStyle = '#38bdf8';
+            ctx.strokeStyle = '#ff7a3c';
             ctx.lineWidth = 1.5;
             ctx.setLineDash([5, 4]);
             ctx.beginPath();
@@ -269,7 +272,7 @@ class CanvasCandleChart {
             ctx.stroke();
 
             // Stop Loss Line
-            ctx.strokeStyle = '#f43f5e';
+            ctx.strokeStyle = '#ff6b76';
             ctx.lineWidth = 1.5;
             ctx.setLineDash([4, 4]);
             ctx.beginPath();
@@ -278,7 +281,7 @@ class CanvasCandleChart {
             ctx.stroke();
 
             // Take Profit Line
-            ctx.strokeStyle = '#10b981';
+            ctx.strokeStyle = '#3ce0a1';
             ctx.lineWidth = 1.5;
             ctx.beginPath();
             ctx.moveTo(padding.left, tpY);
@@ -286,18 +289,33 @@ class CanvasCandleChart {
             ctx.stroke();
             ctx.setLineDash([]);
 
-            // Level Labels
-            this._drawLevelBadge(ctx, width - padding.right + 2, entryY, `ENTRY $${this.formatPrice(entry)}`, '#0284c7');
+            // Level Labels (compact wording on narrow canvases)
+            const compactLabels = width < 620;
             const slDistPct = Math.abs((entry - sl) / entry * 100).toFixed(1);
-            this._drawLevelBadge(ctx, width - padding.right + 2, slY, `SL $${this.formatPrice(sl)} (-${slDistPct}%)`, '#e11d48');
             const tpDistPct = Math.abs((tp - entry) / entry * 100).toFixed(1);
-            this._drawLevelBadge(ctx, width - padding.right + 2, tpY, `TP $${this.formatPrice(tp)} (+${tpDistPct}%)`, '#059669');
+            this._drawLevelBadge(ctx, width - padding.right + 2, entryY, `ENTRY $${this.formatPrice(entry)}`, '#ff7a3c', width);
+            this._drawLevelBadge(
+                ctx,
+                width - padding.right + 2,
+                slY,
+                compactLabels ? `SL $${this.formatPrice(sl)}` : `SL $${this.formatPrice(sl)} (-${slDistPct}%)`,
+                '#ff6b76',
+                width
+            );
+            this._drawLevelBadge(
+                ctx,
+                width - padding.right + 2,
+                tpY,
+                compactLabels ? `TP $${this.formatPrice(tp)}` : `TP $${this.formatPrice(tp)} (+${tpDistPct}%)`,
+                '#3ce0a1',
+                width
+            );
         }
 
         // 5. Bollinger Bands (Cloud & Lines)
         if (this.toggles.bb && this.klines.some(k => k.bb_upper && k.bb_lower)) {
             // BB Cloud
-            ctx.fillStyle = 'rgba(56, 189, 248, 0.04)';
+            ctx.fillStyle = 'rgba(143, 184, 255, 0.05)';
             ctx.beginPath();
             let first = true;
             for (let i = 0; i < candleCount; i++) {
@@ -319,11 +337,11 @@ class CanvasCandleChart {
             ctx.fill();
 
             // BB Upper Line
-            this._drawPathLine(ctx, this.klines, k => k.bb_upper, getX, getY, 'rgba(56, 189, 248, 0.35)', 1, [2, 2]);
+            this._drawPathLine(ctx, this.klines, k => k.bb_upper, getX, getY, 'rgba(143, 184, 255, 0.36)', 1, [2, 2]);
             // BB Lower Line
-            this._drawPathLine(ctx, this.klines, k => k.bb_lower, getX, getY, 'rgba(56, 189, 248, 0.35)', 1, [2, 2]);
+            this._drawPathLine(ctx, this.klines, k => k.bb_lower, getX, getY, 'rgba(143, 184, 255, 0.36)', 1, [2, 2]);
             // BB Middle Line
-            this._drawPathLine(ctx, this.klines, k => k.bb_middle, getX, getY, 'rgba(148, 163, 184, 0.35)', 1, [1, 2]);
+            this._drawPathLine(ctx, this.klines, k => k.bb_middle, getX, getY, 'rgba(165, 156, 143, 0.4)', 1, [1, 2]);
         }
 
         // 6. Volume Histogram in Main Pane Bottom
@@ -336,7 +354,7 @@ class CanvasCandleChart {
                 const x = getX(i);
                 const volH = Math.max(1, (k.volume / maxVol) * maxVolH);
                 const isBull = k.close >= k.open;
-                ctx.fillStyle = isBull ? 'rgba(0, 245, 160, 0.18)' : 'rgba(255, 73, 92, 0.18)';
+                ctx.fillStyle = isBull ? 'rgba(60, 224, 161, 0.22)' : 'rgba(255, 107, 118, 0.22)';
                 ctx.fillRect(x - (candleWidth / 2), pricePaneBottom - volH, candleWidth, volH);
             });
         }
@@ -350,7 +368,7 @@ class CanvasCandleChart {
             const lowY = getY(k.low);
 
             const isBullish = k.close >= k.open;
-            const color = isBullish ? '#00f5a0' : '#ff495c';
+            const color = isBullish ? '#3ce0a1' : '#ff6b76';
 
             // Wick
             ctx.strokeStyle = color;
@@ -369,18 +387,18 @@ class CanvasCandleChart {
 
         // 8. EMA Lines Overlay
         if (this.toggles.ema) {
-            // EMA 9 (Cyan)
-            this._drawPathLine(ctx, this.klines, k => k.ema_9, getX, getY, '#00d2ff', 1.8);
-            // EMA 21 (Amber)
-            this._drawPathLine(ctx, this.klines, k => k.ema_21, getX, getY, '#ffb703', 1.8);
-            // EMA 50 (Purple)
-            this._drawPathLine(ctx, this.klines, k => k.ema_50, getX, getY, '#c084fc', 1.4);
+            // EMA 9 (Sky)
+            this._drawPathLine(ctx, this.klines, k => k.ema_9, getX, getY, '#8fb8ff', 1.8);
+            // EMA 21 (Gold)
+            this._drawPathLine(ctx, this.klines, k => k.ema_21, getX, getY, '#f2c55c', 1.8);
+            // EMA 50 (Violet)
+            this._drawPathLine(ctx, this.klines, k => k.ema_50, getX, getY, '#c6a6ff', 1.4);
         }
 
         // 9. RSI Sub-Pane
         if (this.toggles.rsi && subPaneHeight > 0) {
             // Separator Line
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.strokeStyle = 'rgba(244, 238, 227, 0.1)';
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(padding.left, subPaneTop - 8);
@@ -388,37 +406,37 @@ class CanvasCandleChart {
             ctx.stroke();
 
             // RSI Background Area
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.5)';
+            ctx.fillStyle = 'rgba(16, 14, 12, 0.78)';
             ctx.fillRect(padding.left, subPaneTop, chartWidth, subPaneHeight);
 
             const rsiY = (v) => subPaneTop + subPaneHeight - ((v / 100) * subPaneHeight);
 
             // Overbought zone (70-100)
-            ctx.fillStyle = 'rgba(244, 63, 94, 0.05)';
+            ctx.fillStyle = 'rgba(255, 107, 118, 0.07)';
             ctx.fillRect(padding.left, subPaneTop, chartWidth, rsiY(70) - subPaneTop);
 
             // Oversold zone (0-30)
-            ctx.fillStyle = 'rgba(16, 185, 129, 0.05)';
+            ctx.fillStyle = 'rgba(60, 224, 161, 0.07)';
             ctx.fillRect(padding.left, rsiY(30), chartWidth, (subPaneTop + subPaneHeight) - rsiY(30));
 
             // Reference Lines 70, 50, 30
             ctx.setLineDash([2, 4]);
-            // 70 Line (Red)
-            ctx.strokeStyle = 'rgba(244, 63, 94, 0.4)';
+            // 70 Line (Bear)
+            ctx.strokeStyle = 'rgba(255, 107, 118, 0.45)';
             ctx.beginPath();
             ctx.moveTo(padding.left, rsiY(70));
             ctx.lineTo(width - padding.right, rsiY(70));
             ctx.stroke();
 
-            // 50 Midline (Gray)
-            ctx.strokeStyle = 'rgba(100, 116, 139, 0.3)';
+            // 50 Midline (Neutral)
+            ctx.strokeStyle = 'rgba(141, 132, 119, 0.35)';
             ctx.beginPath();
             ctx.moveTo(padding.left, rsiY(50));
             ctx.lineTo(width - padding.right, rsiY(50));
             ctx.stroke();
 
-            // 30 Line (Green)
-            ctx.strokeStyle = 'rgba(16, 185, 129, 0.4)';
+            // 30 Line (Bull)
+            ctx.strokeStyle = 'rgba(60, 224, 161, 0.45)';
             ctx.beginPath();
             ctx.moveTo(padding.left, rsiY(30));
             ctx.lineTo(width - padding.right, rsiY(30));
@@ -426,16 +444,16 @@ class CanvasCandleChart {
             ctx.setLineDash([]);
 
             // Axis labels for RSI
-            ctx.font = '9px monospace';
-            ctx.fillStyle = '#f43f5e';
+            ctx.font = '9px "Geist Mono", monospace';
+            ctx.fillStyle = '#ff6b76';
             ctx.fillText('70', width - padding.right + 6, rsiY(70) + 3);
-            ctx.fillStyle = '#64748b';
+            ctx.fillStyle = '#8d8477';
             ctx.fillText('50', width - padding.right + 6, rsiY(50) + 3);
-            ctx.fillStyle = '#10b981';
+            ctx.fillStyle = '#3ce0a1';
             ctx.fillText('30', width - padding.right + 6, rsiY(30) + 3);
 
             // RSI Curve
-            ctx.strokeStyle = '#38bdf8';
+            ctx.strokeStyle = '#8fb8ff';
             ctx.lineWidth = 1.6;
             ctx.beginPath();
             let rsiStarted = false;
@@ -450,8 +468,8 @@ class CanvasCandleChart {
             ctx.stroke();
 
             // RSI Sub-Pane Label
-            ctx.fillStyle = '#94a3b8';
-            ctx.font = '10px "Inter", sans-serif';
+            ctx.fillStyle = '#a59c8f';
+            ctx.font = '10px "Geist Mono", monospace';
             ctx.fillText('RSI (14)', padding.left + 4, subPaneTop + 14);
         }
 
@@ -463,7 +481,7 @@ class CanvasCandleChart {
             const crossY = Math.max(padding.top, Math.min(pricePaneBottom, this.mousePos.y));
 
             // Hairlines
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.strokeStyle = 'rgba(244, 238, 227, 0.28)';
             ctx.lineWidth = 1;
             ctx.setLineDash([3, 3]);
 
@@ -482,7 +500,7 @@ class CanvasCandleChart {
 
                 // Price badge on right axis
                 const priceAtCursor = maxPrice - (((crossY - padding.top) / pricePaneHeight) * priceSpan);
-                this._drawAxisBadge(ctx, width - padding.right, crossY, this.formatPrice(priceAtCursor), '#334155');
+                this._drawAxisBadge(ctx, width - padding.right, crossY, this.formatPrice(priceAtCursor), '#2c2620');
             }
             ctx.setLineDash([]);
 
@@ -514,30 +532,34 @@ class CanvasCandleChart {
         if (dash.length > 0) ctx.setLineDash([]);
     }
 
-    _drawLevelBadge(ctx, x, y, text, color) {
-        ctx.font = '10px "Inter", sans-serif';
+    _drawLevelBadge(ctx, x, y, text, color, maxWidth = Infinity) {
+        ctx.font = '600 10px "Geist Mono", monospace';
         const txtWidth = ctx.measureText(text).width;
+        const badgeWidth = txtWidth + 8;
+        // Keep the badge inside the canvas on narrow viewports
+        const maxX = maxWidth - 4;
+        if (x + badgeWidth > maxX) x = Math.max(2, maxX - badgeWidth);
         ctx.fillStyle = color;
-        ctx.fillRect(x, y - 8, txtWidth + 8, 16);
-        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x, y - 8, badgeWidth, 16);
+        ctx.fillStyle = '#1c0d05';
         ctx.fillText(text, x + 4, y + 4);
     }
 
     _drawAxisBadge(ctx, x, y, text, bgColor) {
-        ctx.font = '10px monospace';
+        ctx.font = '500 10px "Geist Mono", monospace';
         const w = ctx.measureText(text).width + 8;
         ctx.fillStyle = bgColor;
         ctx.fillRect(x + 2, y - 8, w, 16);
-        ctx.fillStyle = '#f8fafc';
+        ctx.fillStyle = '#f4eee3';
         ctx.fillText(text, x + 6, y + 4);
     }
 
     _drawTimeBadge(ctx, x, y, text) {
-        ctx.font = '10px monospace';
+        ctx.font = '500 10px "Geist Mono", monospace';
         const w = ctx.measureText(text).width + 8;
-        ctx.fillStyle = '#334155';
+        ctx.fillStyle = '#2c2620';
         ctx.fillRect(x - (w / 2), y, w, 16);
-        ctx.fillStyle = '#f8fafc';
+        ctx.fillStyle = '#f4eee3';
         ctx.textAlign = 'center';
         ctx.fillText(text, x, y + 12);
         ctx.textAlign = 'left';
@@ -550,68 +572,101 @@ class CanvasCandleChart {
 
         if (!candle) return;
 
-        const isHover = this.hoveredIndex !== null;
         const changePct = candle.open ? (((candle.close - candle.open) / candle.open) * 100) : 0;
-        const changeColor = changePct >= 0 ? '#00f5a0' : '#ff495c';
+        const changeColor = changePct >= 0 ? '#3ce0a1' : '#ff6b76';
+        const narrow = width < 620;
 
-        // Title text
-        ctx.fillStyle = '#f8fafc';
-        ctx.font = 'bold 12px "Outfit", sans-serif';
+        const legendItems = [
+            { l: 'EMA9', c: '#8fb8ff' },
+            { l: 'EMA21', c: '#f2c55c' },
+            { l: 'EMA50', c: '#c6a6ff' }
+        ];
+        const legendFont = narrow ? '9px "Geist Mono", monospace' : '10px "Geist Mono", monospace';
+        const legendGap = narrow ? 8 : 12;
+
+        // Measured legend width keeps the readout from colliding with the pills
+        const measureLegend = () => {
+            ctx.font = legendFont;
+            let total = 0;
+            legendItems.forEach((item, i) => {
+                total += ctx.measureText(`■ ${item.l}`).width + (i < legendItems.length - 1 ? legendGap : 0);
+            });
+            return total;
+        };
+
+        const drawLegend = (y) => {
+            ctx.textAlign = 'right';
+            ctx.font = legendFont;
+            let x = width - padding.right;
+            for (let i = legendItems.length - 1; i >= 0; i--) {
+                const item = legendItems[i];
+                const label = `■ ${item.l}`;
+                ctx.fillStyle = item.c;
+                ctx.fillText(label, x, y);
+                x -= ctx.measureText(label).width + legendGap;
+            }
+            ctx.textAlign = 'left';
+        };
+
+        // Title
+        ctx.fillStyle = '#f4eee3';
+        ctx.font = narrow ? '600 11px "Geist", sans-serif' : '600 12px "Geist", sans-serif';
         const title = `${this.symbol} · ${this.timeframe.toUpperCase()}`;
-        ctx.fillText(title, padding.left, 18);
+        ctx.fillText(title, padding.left, 16);
 
-        let curX = padding.left + ctx.measureText(title).width + 16;
+        const legendWidth = measureLegend();
+        drawLegend(16);
 
-        ctx.font = '11px "Inter", monospace';
-
-        // Time
-        ctx.fillStyle = '#94a3b8';
-        const tStr = this.formatTime(candle.time);
-        ctx.fillText(tStr, curX, 18);
-        curX += ctx.measureText(tStr).width + 14;
-
-        // O H L C
         const ohlc = [
-            { l: 'O:', v: this.formatPrice(candle.open), c: '#cbd5e1' },
-            { l: 'H:', v: this.formatPrice(candle.high), c: '#cbd5e1' },
-            { l: 'L:', v: this.formatPrice(candle.low), c: '#cbd5e1' },
+            { l: 'O:', v: this.formatPrice(candle.open), c: '#d6cec2' },
+            { l: 'H:', v: this.formatPrice(candle.high), c: '#d6cec2' },
+            { l: 'L:', v: this.formatPrice(candle.low), c: '#d6cec2' },
             { l: 'C:', v: this.formatPrice(candle.close), c: changeColor },
             { l: '', v: (changePct >= 0 ? '+' : '') + changePct.toFixed(2) + '%', c: changeColor },
         ];
 
+        const rsiStr = (candle.rsi !== null && candle.rsi !== undefined) ? `RSI: ${candle.rsi.toFixed(1)}` : null;
+
+        // Narrow canvases stack the readout on a second line so nothing overlaps
+        const dataY = narrow ? 34 : 16;
+        let curX = narrow
+            ? padding.left
+            : padding.left + ctx.measureText(title).width + 16;
+
+        ctx.font = narrow ? '10px "Geist Mono", monospace' : '11px "Geist Mono", monospace';
+
+        // Time
+        ctx.fillStyle = '#a59c8f';
+        const tStr = this.formatTime(candle.time);
+        ctx.fillText(tStr, curX, dataY);
+        curX += ctx.measureText(tStr).width + (narrow ? 10 : 14);
+
+        const limitX = narrow
+            ? width - padding.right
+            : width - padding.right - legendWidth - 16;
+
         ohlc.forEach(item => {
-            if (curX > width - 240) return;
+            const itemWidth = (item.l ? ctx.measureText(item.l).width + 2 : 0) + ctx.measureText(item.v).width + 8;
+            if (curX + itemWidth > limitX) return;
             if (item.l) {
-                ctx.fillStyle = '#64748b';
-                ctx.fillText(item.l, curX, 18);
+                ctx.fillStyle = '#8d8477';
+                ctx.fillText(item.l, curX, dataY);
                 curX += ctx.measureText(item.l).width + 2;
             }
             ctx.fillStyle = item.c;
-            ctx.fillText(item.v, curX, 18);
+            ctx.fillText(item.v, curX, dataY);
             curX += ctx.measureText(item.v).width + 8;
         });
 
-        // Indicators in HUD
-        if (candle.rsi !== null && candle.rsi !== undefined && curX < width - 160) {
-            ctx.fillStyle = '#38bdf8';
-            const rsiStr = `RSI: ${candle.rsi.toFixed(1)}`;
-            ctx.fillText(rsiStr, curX, 18);
-            curX += ctx.measureText(rsiStr).width + 10;
+        // RSI readout (dropped first when space runs out)
+        if (rsiStr) {
+            ctx.font = narrow ? '10px "Geist Mono", monospace' : '11px "Geist Mono", monospace';
+            const rsiWidth = ctx.measureText(rsiStr).width + 10;
+            if (curX + rsiWidth <= limitX) {
+                ctx.fillStyle = '#8fb8ff';
+                ctx.fillText(rsiStr, curX, dataY);
+            }
         }
-
-        // Legend Pills in Top Right
-        ctx.textAlign = 'right';
-        ctx.font = '10px "Inter", sans-serif';
-        const legendX = width - padding.right;
-
-        ctx.fillStyle = '#00d2ff';
-        ctx.fillText('■ EMA9', legendX - 100, 18);
-        ctx.fillStyle = '#ffb703';
-        ctx.fillText('■ EMA21', legendX - 50, 18);
-        ctx.fillStyle = '#c084fc';
-        ctx.fillText('■ EMA50', legendX, 18);
-
-        ctx.textAlign = 'left';
     }
 }
 
